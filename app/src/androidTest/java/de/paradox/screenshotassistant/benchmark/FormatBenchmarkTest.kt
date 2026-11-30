@@ -65,7 +65,7 @@ class FormatBenchmarkTest {
                 encodes.append("$name,$group,$size,${setting.name},${setting.quality},${buffer.size()},${median(times)},${times.min()}\n")
                 if (setting.keep) {
                     val ext = if (setting.format == Bitmap.CompressFormat.JPEG) "jpg" else "webp"
-                    File(encodedDir, "${name.replace('/', '__')}__${setting.name}_${setting.quality}.$ext").writeBytes(buffer.toByteArray())
+                    File(encodedDir, "${name.replace("/", "__")}__${setting.name}_${setting.quality}.$ext").writeBytes(buffer.toByteArray())
                 }
             }
             image.recycle()
