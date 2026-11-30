@@ -1,0 +1,39 @@
+{
+  "device": {
+    "api_level": 34,
+    "release": "14",
+    "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys",
+    "abi": "x86_64",
+    "runs": 3,
+    "timestamp_ms": 1796077876146,
+    "classifier": {
+      "row_step": 8,
+      "tile": 64,
+      "tile_flat_max": 0.3499999940395355,
+      "tile_colors_min": 48,
+      "lossy_area": 0.10000000149011612,
+      "png_area_max": 0.05000000074505806,
+      "color_cap": 4096
+    },
+    "encodings": {
+      "JPEG": 100,
+      "PNG": 100,
+      "WEBP_LOSSLESS": 75,
+      "WEBP_LOSSY": 90
+    }
+  },
+  "policy": {
+    "gate_metric": "ssimulacra2",
+    "gate_min": 80,
+    "png_margin": 0.1,
+    "lossy_gain": 0.8,
+    "time_budget_ms": 1500
+  },
+  "commit": "51f9626e4071aadb4326d501b55195751f7e4618",
+  "analyzed_at": "2026-11-30T22:40:40+00:00",
+  "tools": {
+    "pillow": "13.0.0",
+    "libwebp_decoder": "1.6.0",
+    "numpy": "2.5.3"
+  }
+}

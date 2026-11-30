@@ -11,6 +11,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import de.paradox.screenshotassistant.editor.draw.DrawStack
+import de.paradox.screenshotassistant.image.AutoFormat
+import de.paradox.screenshotassistant.image.Encoding
 import de.paradox.screenshotassistant.image.ImageFormat
 import de.paradox.screenshotassistant.image.SaveResult
 import de.paradox.screenshotassistant.image.imageFormat
@@ -41,6 +43,9 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     // Starts from the start-screen defaults; a change in the editor only applies to this screenshot.
     val format = MutableLiveData(context.sharedPrefs.imageFormat)
 
+    // What Auto picked for the image shown last; null until the first check finishes.
+    val autoEncoding = MutableLiveData<Encoding?>(null)
+
     val formatDrawerOpen = MutableLiveData(false)
 
     val editingMode = MutableLiveData(EditingMode.CROP)
@@ -56,6 +61,19 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     val imageFormat: ImageFormat
         get() = checkNotNull(format.value)
 
+    // The screenshot is checked once on opening, so the chip shows Auto's pick before Save.
+    @MainThread
+    fun checkAutoFormat(image: Bitmap) {
+        if (autoEncoding.value != null) return
+        viewModelScope.launch {
+            autoEncoding.value = withContext(Dispatchers.Default) { AutoFormat.choose(image) }
+        }
+    }
+
+    // Auto decides again on the final crop and drawing, which can differ from the full screenshot.
+    fun encodingFor(image: Bitmap, format: ImageFormat = imageFormat): Encoding =
+        format.encodingFor(image).also { if (format == ImageFormat.AUTO) autoEncoding.postValue(it) }
+
     // Pressing Save again only writes a new file if the image or format changed since the last save.
     @MainThread
     fun saveImage(image: Bitmap) {
@@ -63,17 +81,19 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
             _saveEvent.value = SaveEvent.StillSaving
             return
         }
-        val saved = SavedImage(image, imageFormat)
+        val format = imageFormat
         val previous = lastSaved
         val previousFolder = lastSavedFolder
         saving = true
         viewModelScope.launch {
-            val event = withContext(Dispatchers.IO) {
-                if (previous?.matches(saved) == true) {
-                    SaveEvent.AlreadySaved(previousFolder)
+            val (event, saved) = withContext(Dispatchers.IO) {
+                val current = SavedImage(image, encodingFor(image, format))
+                val event = if (previous?.matches(current) == true) {
+                    SaveEvent.AlreadySaved(previousFolder, current.encoding)
                 } else {
-                    SaveEvent.Done(context.saveImage(saved.image, saved.format))
+                    SaveEvent.Done(context.saveImage(current.image, current.encoding))
                 }
+                event to current
             }
             saving = false
             val result = (event as? SaveEvent.Done)?.result
@@ -109,12 +129,12 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
 
 sealed interface SaveEvent {
     data class Done(val result: SaveResult) : SaveEvent
-    data class AlreadySaved(val folder: String) : SaveEvent
+    data class AlreadySaved(val folder: String, val encoding: Encoding) : SaveEvent
     data object StillSaving : SaveEvent
     data object ChooseFolder : SaveEvent
 }
 
-private class SavedImage(val image: Bitmap, val format: ImageFormat) {
+private class SavedImage(val image: Bitmap, val encoding: Encoding) {
     @WorkerThread
-    fun matches(other: SavedImage) = format == other.format && image.sameAs(other.image)
+    fun matches(other: SavedImage) = encoding == other.encoding && image.sameAs(other.image)
 }

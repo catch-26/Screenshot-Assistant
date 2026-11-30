@@ -83,6 +83,7 @@ class EditorActivity : AppCompatActivity() {
             if (fromAssistant) {
                 showBackground(screenshot)
             }
+            viewModel.checkAutoFormat(screenshot)
             observeEditingMode(screenshot)
         }
     }
@@ -121,7 +122,7 @@ class EditorActivity : AppCompatActivity() {
         v.shareButton.setOnClickListener {
             viewModel.formatDrawerOpen.value = false
             currentImage()?.let { image ->
-                startActivity(Intent.createChooser(shareIntent(image, viewModel.imageFormat), getString(R.string.share_image)))
+                startActivity(Intent.createChooser(shareIntent(image, viewModel.encodingFor(image)), getString(R.string.share_image)))
             }
         }
 
@@ -160,17 +161,17 @@ class EditorActivity : AppCompatActivity() {
             viewModel.onSaveEventShown()
             when (event) {
                 is SaveEvent.Done -> showToast(saveMessage(event.result))
-                is SaveEvent.AlreadySaved -> showToast(getString(R.string.already_saved, event.folder))
+                is SaveEvent.AlreadySaved -> showToast(getString(R.string.already_saved, event.encoding.fullLabel, event.folder))
                 SaveEvent.StillSaving -> showToast(getString(R.string.still_saving))
                 SaveEvent.ChooseFolder -> chooseSaveFolder()
             }
         }
 
         viewModel.format.observe(this) { format ->
-            v.formatChip.text = format.label
-            v.formatChip.contentDescription = getString(R.string.image_format_current, format.label)
+            showFormat()
             formatRows.forEach { (rowFormat, row) -> row.isChecked = rowFormat == format }
         }
+        viewModel.autoEncoding.observe(this) { showFormat() }
 
         viewModel.formatDrawerOpen.observe(this) { open ->
             if (open == (v.formatDrawer.visibility == View.VISIBLE)) {
@@ -184,6 +185,22 @@ class EditorActivity : AppCompatActivity() {
             )
             closeFormatDrawerOnBack.isEnabled = open
         }
+    }
+
+    // With Auto the chip names the format Auto picked for this image, for example AUTO · WEBP.
+    private fun showFormat() {
+        val format = viewModel.imageFormat
+        val auto = viewModel.autoEncoding.value
+        val text = when {
+            format != ImageFormat.AUTO -> format.label
+            auto == null -> format.label
+            else -> getString(R.string.image_format_auto, auto.label)
+        }
+        v.formatChip.text = text
+        v.formatChip.contentDescription = getString(
+            R.string.image_format_current,
+            if (format == ImageFormat.AUTO && auto != null) getString(R.string.image_format_auto, auto.fullLabel) else text
+        )
     }
 
     private fun observeEditingMode(screenshot: Bitmap) {
@@ -256,7 +273,7 @@ class EditorActivity : AppCompatActivity() {
     }
 
     private fun saveMessage(result: SaveResult): String = when (result) {
-        is SaveResult.Saved -> getString(R.string.saved_to, result.folder)
+        is SaveResult.Saved -> getString(R.string.saved_to, result.encoding.fullLabel, result.folder)
         SaveResult.NoAccess -> getString(R.string.not_saved_no_access)
         is SaveResult.Failed -> getString(R.string.not_saved, result.error.localizedMessage ?: result.error.javaClass.simpleName)
     }
