@@ -173,7 +173,7 @@ def main():
                                       "webp_lossy_ssimulacra2": fmt(d["webp_lossy_ssimulacra2"], 2)} for d in decisions],
               decision_fields)
 
-    fit = fit_lossy_area(decisions, images, q, effort, policy)
+    fit = fit_lossy_area(decisions, images, q, effort, policy, classifier["png_area_max"])
     run_meta = {
         "device": meta,
         "policy": policy,
@@ -185,22 +185,26 @@ def main():
     (out / "summary.md").write_text(summary(run_meta, decisions, images, q, effort, policy, classifier, fit))
 
 
-def fit_lossy_area(decisions, images, q, effort, policy):
-    best = None
-    for threshold in [i / 100 for i in range(0, 101)]:
-        total, violations = 0.0, 0
+def fit_lossy_area(decisions, images, q, effort, policy, png_area_max):
+    results = []
+    for threshold in [i / 100 for i in range(1, 101)]:
+        misses, violations, regret = 0, 0, 0.0
         for d in decisions:
             im = images[d["image"]]
-            lossy = float(d["photo_area"]) >= threshold
-            lossless_choice = im.get("webp_lossless", effort) if d["choice"] != "PNG" else im.get("png", 100)
-            chosen = im.get("webp_lossy", q) if lossy else lossless_choice
-            total += int(chosen["bytes"]) / int(d["oracle_bytes"]) - 1
-            violations += lossy and not im.passes(chosen, policy)
-        key = (violations, total)
-        if best is None or key < best[0]:
-            best = (key, threshold)
-    (violations, total), threshold = best
-    return {"lossy_area": threshold, "mean_regret": total / len(decisions), "violations": violations}
+            area = float(d["photo_area"])
+            if area >= threshold:
+                choice, chosen = "WEBP_LOSSY", im.get("webp_lossy", q)
+            elif area <= png_area_max:
+                choice, chosen = "PNG", im.get("png", 100)
+            else:
+                choice, chosen = "WEBP_LOSSLESS", im.get("webp_lossless", effort)
+            misses += choice != d["oracle"]
+            violations += choice == "WEBP_LOSSY" and not im.passes(chosen, policy)
+            regret += abs(int(chosen["bytes"]) / int(d["oracle_bytes"]) - 1)
+        results.append((misses + 2 * violations, threshold, misses, violations, regret / len(decisions)))
+    score = min(r[0] for r in results)
+    best = [r for r in results if r[0] == score]
+    return {"low": best[0][1], "high": best[-1][1], "misses": best[0][2], "violations": best[0][3]}
 
 
 def summary(run_meta, decisions, images, q, effort, policy, classifier, fit):
@@ -218,11 +222,11 @@ def summary(run_meta, decisions, images, q, effort, policy, classifier, fit):
     times = sorted(float(d["classify_ms_median"]) for d in decisions)
     lines += ["## Classifier", "",
               f"- **Agreement with oracle: {agree}/{n}**",
-              f"- **Size regret:** mean {np.mean(regrets):.1%}, worst {max(regrets):.1%}",
+              f"- **Size regret** (chosen / oracle - 1; negative means smaller than the oracle but against the policy): mean {np.mean(regrets):.1%}, worst {max(regrets):.1%}",
               f"- **Gate violations:** {violations}",
               f"- **Classifier time:** median {np.median(times):.2f} ms, max {times[-1]:.2f} ms (emulator)",
-              f"- **Suggested `LOSSY_AREA`:** {fit['lossy_area']:.2f} (mean regret {fit['mean_regret']:.1%}, violations {fit['violations']}); "
-              f"current {classifier['lossy_area']}", ""]
+              f"- **Best `LOSSY_AREA` range on this corpus:** {fit['low']:.2f} to {fit['high']:.2f} ({fit['misses']} disagreements, "
+              f"{fit['violations']} gate violations); current {classifier['lossy_area']:.2f}", ""]
 
     lines += ["| Class | Images | Oracle PNG | Oracle WebP lossless | Oracle WebP lossy | Classifier agrees | JPEG would win |",
               "|---|--:|--:|--:|--:|--:|--:|"]

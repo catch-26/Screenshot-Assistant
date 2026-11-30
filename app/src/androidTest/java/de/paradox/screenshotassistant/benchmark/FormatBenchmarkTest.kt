@@ -50,7 +50,7 @@ class FormatBenchmarkTest {
             } ?: error("Could not decode $path")
             val size = "${image.width},${image.height}"
 
-            AutoFormat.features(image)
+            repeat(WARM_UP) { AutoFormat.features(image) }
             val classifyTimes = List(9) { timed { AutoFormat.features(image) }.second }
             val features = AutoFormat.features(image)
             decisions.append("$name,$group,$size,${features.flat},${features.photoArea},${features.colors},")
@@ -102,6 +102,11 @@ class FormatBenchmarkTest {
         val start = System.nanoTime()
         val result = block()
         return result to (System.nanoTime() - start) / 1e6
+    }
+
+    private companion object {
+        // The first image also warms up the JIT, which otherwise shows up as a 30 to 230 ms outlier.
+        const val WARM_UP = 20
     }
 
     private fun median(values: List<Double>): Double = values.sorted().let { (it[(it.size - 1) / 2] + it[it.size / 2]) / 2 }
