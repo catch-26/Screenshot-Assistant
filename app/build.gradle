@@ -40,6 +40,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+    // The format benchmark (docs/auto-format.md) reads its corpus from the instrumentation APK's assets.
+    sourceSets {
+        androidTest {
+            assets.srcDir "$rootDir/benchmark/corpus"
+        }
+    }
     buildFeatures {
         viewBinding = true
         buildConfig = true
