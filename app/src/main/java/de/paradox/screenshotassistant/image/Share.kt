@@ -13,7 +13,7 @@ private const val SHARE_DIR = "screenshots"
 private val SHARE_AUTHORITY = "${BuildConfig.APPLICATION_ID}.fileprovider"
 
 // Only the latest shared image is kept, since the receiving app reads it right away.
-fun Context.shareIntent(image: Bitmap, format: ImageFormat): Intent {
+fun Context.shareIntent(image: Bitmap, format: Encoding): Intent {
     val dir = File(filesDir, SHARE_DIR)
     dir.mkdir()
     dir.listFiles()?.forEach { it.deleteRecursively() }
