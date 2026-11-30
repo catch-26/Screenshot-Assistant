@@ -71,14 +71,8 @@ class EditorViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     // Auto decides again on the final crop and drawing, which can differ from the full screenshot.
-    @WorkerThread
-    private fun encodingFor(image: Bitmap, format: ImageFormat): Encoding =
+    fun encodingFor(image: Bitmap, format: ImageFormat = imageFormat): Encoding =
         format.encodingFor(image).also { if (format == ImageFormat.AUTO) autoEncoding.postValue(it) }
-
-    @MainThread
-    fun shareEncoding(image: Bitmap): Encoding = imageFormat.encodingFor(image).also {
-        if (imageFormat == ImageFormat.AUTO) autoEncoding.value = it
-    }
 
     // Pressing Save again only writes a new file if the image or format changed since the last save.
     @MainThread

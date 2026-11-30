@@ -122,7 +122,7 @@ class EditorActivity : AppCompatActivity() {
         v.shareButton.setOnClickListener {
             viewModel.formatDrawerOpen.value = false
             currentImage()?.let { image ->
-                startActivity(Intent.createChooser(shareIntent(image, viewModel.shareEncoding(image)), getString(R.string.share_image)))
+                startActivity(Intent.createChooser(shareIntent(image, viewModel.encodingFor(image)), getString(R.string.share_image)))
             }
         }
 
