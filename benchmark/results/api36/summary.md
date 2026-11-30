@@ -1,15 +1,15 @@
 # Format benchmark, API 36 (Android 16)
 
-Analyzed 2026-11-30T22:49:30+00:00 at commit `51f9626e4071`. Device: `google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys`.
+Analyzed 2026-11-30T23:20:08+00:00 at commit `754c16a58268`. Device: `google/sdk_gphone64_x86_64/emu64xa:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys`.
 App settings: WebP lossy quality **90**, WebP lossless effort **75**. Policy: ssimulacra2 >= 80, PNG margin 10%, lossy gain 80%, time budget 1500 ms. Rules: `docs/auto-format.md`.
 
 ## Classifier
 
 - **Agreement with oracle: 24/27**
-- **Size regret:** mean -4.2%, worst 47.4%
+- **Size regret** (chosen / oracle - 1; negative means smaller than the oracle but against the policy): mean -4.2%, worst 47.4%
 - **Gate violations:** 1
-- **Classifier time:** median 3.31 ms, max 232.81 ms (emulator)
-- **Suggested `LOSSY_AREA`:** 0.88 (mean regret 352.0%, violations 0); current 0.10000000149011612
+- **Classifier time:** median 4.99 ms, max 25.09 ms (emulator)
+- **Best `LOSSY_AREA` range on this corpus:** 0.02 to 0.13 (3 disagreements, 1 gate violations); current 0.10
 
 | Class | Images | Oracle PNG | Oracle WebP lossless | Oracle WebP lossy | Classifier agrees | JPEG would win |
 |---|--:|--:|--:|--:|--:|--:|
@@ -71,12 +71,12 @@ Median size relative to PNG and median encode time (ms).
 
 | Setting | static size | static ms | photo size | photo ms | mixed size | mixed ms |
 |---|--:|--:|--:|--:|--:|--:|
-| PNG | 1.00 | 119 | 1.00 | 461 | 1.00 | 272 |
-| WebP lossless 0 | 1.84 | 90 | 0.93 | 95 | 0.98 | 67 |
-| WebP lossless 25 | 1.83 | 69 | 0.93 | 100 | 0.98 | 71 |
-| WebP lossless 50 | 1.77 | 67 | 0.93 | 129 | 0.96 | 101 |
-| WebP lossless 75 | 1.65 | 84 | 0.93 | 236 | 0.96 | 155 |
-| WebP lossless 100 | 1.19 | 95 | 0.91 | 594 | 0.89 | 312 |
+| PNG | 1.00 | 214 | 1.00 | 595 | 1.00 | 358 |
+| WebP lossless 0 | 1.84 | 68 | 0.93 | 106 | 0.98 | 77 |
+| WebP lossless 25 | 1.83 | 80 | 0.93 | 111 | 0.98 | 81 |
+| WebP lossless 50 | 1.77 | 91 | 0.93 | 153 | 0.96 | 115 |
+| WebP lossless 75 | 1.65 | 72 | 0.93 | 313 | 0.96 | 205 |
+| WebP lossless 100 | 1.19 | 100 | 0.91 | 606 | 0.89 | 414 |
 
 ## JPEG shadow run
 
