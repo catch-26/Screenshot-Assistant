@@ -26,6 +26,7 @@ import de.paradox.screenshotassistant.setup.checkAssistantOnBoot
 import de.paradox.screenshotassistant.setup.screenContextAccess
 import de.paradox.screenshotassistant.setup.screenContextRequestIntent
 import de.paradox.screenshotassistant.setup.wasAssistant
+import de.paradox.screenshotassistant.util.installSoftRipples
 import de.paradox.screenshotassistant.util.launchIfAvailable
 import de.paradox.screenshotassistant.util.logEvent
 import de.paradox.screenshotassistant.util.sharedPrefs
@@ -50,6 +51,7 @@ class LauncherActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         v = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(v.root)
+        installSoftRipples(v.root)
 
         listOf(v.assistantSettingsButton, v.assistantSettingsOutlinedButton).forEach { button ->
             button.setOnClickListener {
