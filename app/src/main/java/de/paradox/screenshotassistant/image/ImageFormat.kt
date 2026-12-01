@@ -29,7 +29,7 @@ enum class Encoding(
     JPEG("JPG", null, Bitmap.CompressFormat.JPEG, 100, "jpg", "image/jpeg"),
     PNG("PNG", null, Bitmap.CompressFormat.PNG, 100, "png", "image/png"),
     WEBP_LOSSLESS("WEBP", "lossless", Bitmap.CompressFormat.WEBP_LOSSLESS, 75, "webp", "image/webp"),
-    WEBP_LOSSY("WEBP", "lossy", Bitmap.CompressFormat.WEBP_LOSSY, 90, "webp", "image/webp");
+    WEBP_LOSSY("WEBP", "lossy", Bitmap.CompressFormat.WEBP_LOSSY, 95, "webp", "image/webp");
 
     val fullLabel: String
         get() = listOfNotNull(label, detail).joinToString(" ")
