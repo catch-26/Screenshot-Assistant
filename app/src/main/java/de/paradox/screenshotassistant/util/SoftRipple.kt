@@ -157,7 +157,8 @@ fun View.softRipple(color: Int = defaultRippleColor()) {
     setTag(R.id.soft_ripple, true)
     val soft = SoftRippleDrawable(this, color)
     if (this is MaterialButton) {
-        rippleColor = ColorStateList.valueOf(Color.TRANSPARENT)
+        rippleColor = TRANSPARENT
+        silenceRipple(background)
     } else {
         background = withoutRipple(background)
     }
@@ -177,7 +178,10 @@ fun installSoftRipples(root: View) {
 
 private fun applySoftRipples(view: View) {
     if (view is MaterialCardView) {
-        if (view.isClickable) view.rippleColor = ColorStateList.valueOf(Color.TRANSPARENT)
+        if (view.isClickable) {
+            view.rippleColor = TRANSPARENT
+            silenceRipple(view.foreground)
+        }
     } else if (view.getTag(R.id.soft_ripple) == null && view.isClickable &&
         (view is MaterialButton || hasRipple(view.background) || hasRipple(view.foreground))
     ) {
@@ -198,6 +202,19 @@ private fun View.defaultRippleColor(): Int {
     val value = TypedValue()
     context.theme.resolveAttribute(androidx.appcompat.R.attr.colorControlHighlight, value, true)
     return if (value.resourceId != 0) context.getColor(value.resourceId) else value.data
+}
+
+private val TRANSPARENT = ColorStateList.valueOf(Color.TRANSPARENT)
+
+private fun silenceRipple(drawable: Drawable?) {
+    when (drawable) {
+        is RippleDrawable -> {
+            drawable.setColor(TRANSPARENT)
+            drawable.effectColor = TRANSPARENT
+        }
+        is DrawableWrapper -> silenceRipple(drawable.drawable)
+        is LayerDrawable -> for (i in 0 until drawable.numberOfLayers) silenceRipple(drawable.getDrawable(i))
+    }
 }
 
 private fun hasRipple(drawable: Drawable?): Boolean = when (drawable) {
