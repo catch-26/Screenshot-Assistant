@@ -9,17 +9,15 @@ fun interface PixelRows {
 
 data class AutoFeatures(val flat: Float, val photoArea: Float, val colors: Int)
 
-// Auto never picks JPEG; see the JPEG shadow run in docs/auto-format.md.
+// Auto only picks the lossless format; it never picks JPEG or lossy WebP. See docs/auto-format.md.
 enum class AutoChoice {
     PNG,
-    WEBP_LOSSLESS,
-    WEBP_LOSSY;
+    WEBP_LOSSLESS;
 
     val encoding: Encoding
         get() = when (this) {
             PNG -> Encoding.PNG
             WEBP_LOSSLESS -> Encoding.WEBP_LOSSLESS
-            WEBP_LOSSY -> Encoding.WEBP_LOSSY
         }
 }
 
@@ -29,17 +27,13 @@ object AutoFormat {
     const val TILE = 64
     const val TILE_FLAT_MAX = 0.35F
     const val TILE_COLORS_MIN = 48
-    const val LOSSY_AREA = 0.10F
-    const val PNG_AREA_MAX = 0.05F
+    const val WEBP_AREA = 0.38F
     const val COLOR_CAP = 4096
 
     private const val TILE_COLOR_CAP = 256
 
-    fun choose(features: AutoFeatures): AutoChoice = when {
-        features.photoArea >= LOSSY_AREA -> AutoChoice.WEBP_LOSSY
-        features.photoArea <= PNG_AREA_MAX -> AutoChoice.PNG
-        else -> AutoChoice.WEBP_LOSSLESS
-    }
+    fun choose(features: AutoFeatures): AutoChoice =
+        if (features.photoArea >= WEBP_AREA) AutoChoice.WEBP_LOSSLESS else AutoChoice.PNG
 
     fun choose(image: Bitmap): Encoding = choose(features(image)).encoding
 

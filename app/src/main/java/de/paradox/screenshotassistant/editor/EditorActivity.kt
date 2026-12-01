@@ -161,7 +161,7 @@ class EditorActivity : AppCompatActivity() {
             viewModel.onSaveEventShown()
             when (event) {
                 is SaveEvent.Done -> showToast(saveMessage(event.result))
-                is SaveEvent.AlreadySaved -> showToast(getString(R.string.already_saved, event.encoding.fullLabel, event.folder))
+                is SaveEvent.AlreadySaved -> showToast(getString(R.string.already_saved, event.encoding.label, event.folder))
                 SaveEvent.StillSaving -> showToast(getString(R.string.still_saving))
                 SaveEvent.ChooseFolder -> chooseSaveFolder()
             }
@@ -199,7 +199,7 @@ class EditorActivity : AppCompatActivity() {
         v.formatChip.text = text
         v.formatChip.contentDescription = getString(
             R.string.image_format_current,
-            if (format == ImageFormat.AUTO && auto != null) getString(R.string.image_format_auto, auto.fullLabel) else text
+            if (format == ImageFormat.AUTO && auto != null) getString(R.string.image_format_auto, auto.label) else text
         )
     }
 
@@ -273,7 +273,7 @@ class EditorActivity : AppCompatActivity() {
     }
 
     private fun saveMessage(result: SaveResult): String = when (result) {
-        is SaveResult.Saved -> getString(R.string.saved_to, result.encoding.fullLabel, result.folder)
+        is SaveResult.Saved -> getString(R.string.saved_to, result.encoding.label, result.folder)
         SaveResult.NoAccess -> getString(R.string.not_saved_no_access)
         is SaveResult.Failed -> getString(R.string.not_saved, result.error.localizedMessage ?: result.error.javaClass.simpleName)
     }

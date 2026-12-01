@@ -131,7 +131,7 @@ private fun Context.writeImage(uri: Uri, image: Bitmap, format: Encoding) {
     val stream = contentResolver.openOutputStream(uri) ?: throw IOException("Could not open $uri")
     stream.use {
         if (!format.encode(image, it)) {
-            throw IOException("Could not encode the image as ${format.fullLabel}")
+            throw IOException("Could not encode the image as ${format.label}")
         }
     }
 }

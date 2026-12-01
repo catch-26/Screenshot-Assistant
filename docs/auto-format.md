@@ -6,7 +6,7 @@ Status: in progress. Owner: the maintainer. This file is the single source for h
 
 A new image format choice, **Auto**, picks the format for each screenshot on the device:
 
-- **Candidates:** PNG, WebP lossless, WebP lossy. **JPEG is not chosen by Auto** for now; JPG stays a manual choice for compatibility. The benchmark still measures JPEG as a shadow candidate under the same rules (section 3), and if JPEG wins on file size at the same quality bar for some content class, that is reported and the maintainer decides whether Auto may pick it.
+- **Candidates:** PNG and WebP lossless. **Auto is a format selector, not a compression knob:** every format is written lossless or at maximum quality, and Auto only picks the smaller lossless file. Lossy WebP was tried (sections 3 and 10) and is off until the app can offer visually transparent lossy compression (`"auto_lossy": false` in `policy.json`). **JPEG is not chosen by Auto** for now; JPG stays a manual choice for compatibility. The benchmark still measures JPEG as a shadow candidate under the same rules (section 3), and if JPEG wins on file size at the same quality bar for some content class, that is reported and the maintainer decides whether Auto may pick it.
 - **Cheap:** the decision reads a sparse sample of the pixels and costs a few milliseconds. It never trial-encodes.
 - **Visible:** whenever Auto is selected, the editor shows the format Auto picked for the current image, and the save message names it.
 - **Re-checkable:** the thresholds come from a benchmark on the Android encoder itself. The corpus, the benchmark code and every result are in this repository, so the benchmark can be rerun when the encoders change (new Android version).
@@ -70,11 +70,9 @@ Code: `app/src/main/java/.../image/AutoFormat.kt`, pure Kotlin over rows of ARGB
 - `photoArea`: the image is split into tiles of `TILE` x `TILE` pixels. A tile is photo-like if less than `TILE_FLAT_MAX` of its sampled neighbour pairs are equal and its sampled pixels use at least `TILE_COLORS_MIN` distinct colours. `photoArea` is the share of photo-like tiles.
 - `colors`: distinct colours among the sampled pixels, counted up to a cap.
 
-**Decision:**
+**Decision:** `photoArea >= WEBP_AREA` (0.38) gives WebP lossless at effort 75, anything else gives PNG. With lossy off, the oracle is the lossless pair of section 3, step 1. On the API 36 run, WebP lossless beats PNG by more than the 10 % margin only on photo-heavy screens (`photoArea` 0.41 and up, plus `article` at 0.20); photo viewers with black bars and all UI screenshots stay smaller as PNG. Any `WEBP_AREA` from 0.36 to 0.41 gives the same result: 22 of 27 agree with the oracle, and four of the five differences are screens where WebP lossless is 2 to 8 % smaller than PNG, inside the margin.
 
-1. `photoArea >= LOSSY_AREA` (0.10) gives WebP lossy at quality `Q` (95; it was 90 until the maintainer chose 95 for more headroom: +2 SSIMULACRA2 points for about 41 % larger lossy files).
-2. `photoArea <= PNG_AREA_MAX` (0.05) gives PNG.
-3. Anything in between gives WebP lossless at effort `LOSSLESS_EFFORT` (75).
+Before lossy was turned off, the decision was: `photoArea >= 0.10` gives WebP lossy at quality 90, later 95; `photoArea <= 0.05` gives PNG; anything in between WebP lossless.
 
 `flat` and `colors` are measured and reported but not used yet. Starting values come from the desktop dry run: every UI screenshot had `photoArea` at most 0.02, every screen the oracle wanted lossy had at least 0.14, even a photo viewer with black bars (the photo dominates the file size long before it dominates the area). Skia's WebP lossless runs at `method = 0`, and in the dry run that made it larger than PNG on UI, hence PNG for plain UI. The first emulator run (API 34 and 36, `benchmark/results/`) confirmed these values: Auto matches the oracle on 24 of 27 images, every UI screenshot gets PNG, every photo screen gets WebP lossy, and any `LOSSY_AREA` from 0.02 to 0.13 gives the same result. The three differences: `wiki-crop` (PNG where WebP lossless is 33 % smaller, on a 123 KiB file), `article` (lossy where lossy is only 3.8x smaller, under the ratio rule) and `home-wallpaper` (lossy at SSIMULACRA2 77.8, just under the gate of 80; the next passing WebP setting is quality 100). Sizes and quality were the same on both API levels; the classifier took about 4 ms per 1080x2400 image on the emulator.
 
@@ -86,7 +84,7 @@ Code: `app/src/main/java/.../image/AutoFormat.kt`, pure Kotlin over rows of ARGB
 
 - **Start screen:** the format buttons become Auto, JPG, PNG, WEBP. Auto is the default when no format was chosen before; a stored choice is kept.
 - **Editor:** with Auto, the format chip shows `AUTO · PNG`, `AUTO · WEBP` and so on for the current image. The drawer lists Auto first. Picking a fixed format in the drawer applies to this screenshot only, as today.
-- **Save message:** names the written format, for example `Saved as WEBP to Pictures/Screenshots`.
+- **Save message:** names the written format only, for example `Saved as WEBP to Pictures/Screenshots`, with no "lossless" or "lossy" suffix.
 - **Manual WEBP** keeps writing lossless WebP exactly as before (now spelled `WEBP_LOSSLESS, 75`, which produces identical files).
 
 ## 7. Benchmark pipeline (what runs where)
@@ -101,7 +99,7 @@ Code: `app/src/main/java/.../image/AutoFormat.kt`, pure Kotlin over rows of ARGB
 
 **Instrumented benchmark:** `app/src/androidTest/.../FormatBenchmarkTest.kt`. It is skipped unless the runner argument `benchmark=true` is set, so normal instrumented runs are unaffected. Encoder grid: PNG; WebP lossless effort 0, 25, 50, 75, 100; WebP lossy quality 70, 75, 80, 85, 90, 95, 100; JPEG 70, 75, 80, 85, 90, 95, 98, 100 (shadow candidate, never picked by the app). Each encode runs 3 times after one warm-up; the median time is kept. Lossy outputs are pulled from the emulator for scoring.
 
-**Results:** `benchmark/results/api<NN>/` with `encodes.csv` (one row per image and setting), `decisions.csv` (one row per image: features, classifier choice, oracle choice, size regret), `summary.md` (tables), and `meta.json` (API level, device fingerprint, app constants, policy, commit, date).
+**Results:** `benchmark/results/api<NN>/` with `encodes.csv` (one row per image and setting), `decisions.csv` (one row per image: features, classifier choice, oracle choice, size regret), `summary.md` (tables), `quality.md` and `quality.png` (size against SSIMULACRA2 and SSIM for every lossy setting, `benchmark/tools/plot_quality.py`), and `meta.json` (API level, device fingerprint, app constants, policy, commit, date).
 
 **Quality of the classifier** is reported as:
 
@@ -124,4 +122,15 @@ Code: `app/src/main/java/.../image/AutoFormat.kt`, pure Kotlin over rows of ARGB
 
 - **PNG may rarely win on size.** WebP lossless is usually 20 to 40 % smaller than Android's PNG on screenshots. If the benchmark confirms that, Auto picks PNG only through the `PNG_MARGIN` compatibility rule, and that margin is the knob to decide on.
 - **JPEG in Auto:** decided by the maintainer after the first benchmark, based on the JPEG shadow run.
+- **Lossy in Auto:** off until there is a transparent setting (section 10) and, probably, a user-facing quality control.
 - **Emulator timings are not phone timings.** Sizes and quality are exact (same encoder code); encode and classifier times are only comparable within one run.
+
+## 10. Lossy WebP and visual transparency
+
+The target for any later lossy mode is **visually transparent**: no artifacts a person can see, measured as SSIMULACRA2 >= 90 ("visually lossless, not noticeable in a flicker test at 1:1" in the metric's own scale; 85 is "excellent", 80 "very high, not noticeable side by side"). Plot and table per API level: `benchmark/results/api<NN>/quality.png` and `quality.md`. Numbers below are from API 36; API 34 writes identical files.
+
+- **WebP q100 lossy is not lossless.** It is still VP8 with 4:2:0 chroma, so colour edges and text are softened. Median SSIMULACRA2 is 90.3 on UI, 88.6 on photos, 87.0 on mixed screens; worst 80.6 (`home-wallpaper`). Only 9 of 27 images reach 90; all reach 80 and 25 of 27 reach 85.
+- **Size:** q100 is 0.63 (UI), 0.28 (photo) and 0.30 (mixed) of the smallest lossless file, median. Compared with WebP lossless itself (effort 75) it is 0.12 to 0.71, median about 0.27.
+- **No Android WebP lossy setting is transparent on every image.** The curve flattens near 88 to 90 and stops at q100. JPEG at q95 to q100 reaches higher scores on photos (median 89.8 and 92.9) but at 0.28 and 0.56 of lossless, and is larger than lossless on UI.
+- **Sweet spots on this corpus:** for photos, WebP q95 to q100 keeps every image at 85 or more at about 0.2 to 0.3 of lossless; below q90 the score drops faster than the size. For UI, lossy saves less (0.4 to 0.6 of PNG at q90 to q100) and never reaches 90 on most images, so UI should stay lossless.
+

@@ -21,6 +21,8 @@ from PIL import Image, features
 from skimage.metrics import peak_signal_noise_ratio, structural_similarity
 from ssimulacra2 import compute_ssimulacra2
 
+import plot_quality
+
 TOOLS = Path(__file__).resolve().parent
 CORPUS = Path(os.environ.get("CORPUS_DIR", TOOLS.parent / "corpus"))
 LOSSY = ("webp_lossy", "jpeg")
@@ -86,9 +88,9 @@ class Image_:
     def passes(self, e, policy):
         return e[policy["gate_metric"]] >= policy["gate_min"] and self.allowed(e, policy)
 
-    def decide(self, lossy, effort, policy):
+    def decide(self, lossy, effort, policy, allow_lossy=True):
         lossless = self.lossless_winner(effort, policy)
-        if lossy is not None and self.passes(lossy, policy) and int(lossless["bytes"]) / int(lossy["bytes"]) >= policy["lossy_ratio"]:
+        if allow_lossy and lossy is not None and self.passes(lossy, policy) and int(lossless["bytes"]) / int(lossy["bytes"]) >= policy["lossy_ratio"]:
             return lossy
         return lossless
 
@@ -114,7 +116,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     policy = json.loads((TOOLS / "policy.json").read_text())
     meta = json.loads((device / "meta.json").read_text())
-    q = meta["encodings"]["WEBP_LOSSY"]
+    q = meta["encodings"].get("WEBP_LOSSY", policy["lossy_reference_quality"])
     effort = meta["encodings"]["WEBP_LOSSLESS"]
     classifier = meta["classifier"]
 
@@ -140,7 +142,7 @@ def main():
     decisions = read_csv(device / "decisions.csv")
     for d in decisions:
         im = images[d["image"]]
-        oracle = im.decide(im.get("webp_lossy", q), effort, policy)
+        oracle = im.decide(im.get("webp_lossy", q), effort, policy, policy["auto_lossy"])
         chosen = {"PNG": im.get("png", 100), "WEBP_LOSSLESS": im.get("webp_lossless", effort),
                   "WEBP_LOSSY": im.get("webp_lossy", q)}[d["choice"]]
         best_webp = im.smallest_passing("webp_lossy", policy)
@@ -174,7 +176,7 @@ def main():
                                       "webp_lossy_ssimulacra2": fmt(d["webp_lossy_ssimulacra2"], 2)} for d in decisions],
               decision_fields)
 
-    fit = fit_lossy_area(decisions, images, q, effort, policy, classifier["png_area_max"])
+    fit = fit_webp_area(decisions, images, effort)
     run_meta = {
         "device": meta,
         "policy": policy,
@@ -184,6 +186,7 @@ def main():
     }
     (out / "meta.json").write_text(json.dumps(run_meta, indent=2) + "\n")
     (out / "summary.md").write_text(summary(run_meta, decisions, images, q, effort, policy, classifier, fit))
+    plot_quality.main(out)
 
 
 def calibrate_lossy_ratio(images, q, effort, policy):
@@ -199,33 +202,30 @@ def calibrate_lossy_ratio(images, q, effort, policy):
     policy["lossy_ratio_note"] = f"auto: geometric middle of UI max {ui:.2f}x and photo min {photo:.2f}x at q{q}, {gap}"
 
 
-def fit_lossy_area(decisions, images, q, effort, policy, png_area_max):
+def fit_webp_area(decisions, images, effort):
     results = []
     for threshold in [i / 100 for i in range(1, 101)]:
-        misses, violations, regret = 0, 0, 0.0
+        misses, regret = 0, 0.0
         for d in decisions:
             im = images[d["image"]]
-            area = float(d["photo_area"])
-            if area >= threshold:
-                choice, chosen = "WEBP_LOSSY", im.get("webp_lossy", q)
-            elif area <= png_area_max:
-                choice, chosen = "PNG", im.get("png", 100)
-            else:
+            if float(d["photo_area"]) >= threshold:
                 choice, chosen = "WEBP_LOSSLESS", im.get("webp_lossless", effort)
+            else:
+                choice, chosen = "PNG", im.get("png", 100)
             misses += choice != d["oracle"]
-            violations += choice == "WEBP_LOSSY" and not im.passes(chosen, policy)
             regret += abs(int(chosen["bytes"]) / int(d["oracle_bytes"]) - 1)
-        results.append((misses + 2 * violations, threshold, misses, violations, regret / len(decisions)))
+        results.append((misses, threshold, regret / len(decisions)))
     score = min(r[0] for r in results)
     best = [r for r in results if r[0] == score]
-    return {"low": best[0][1], "high": best[-1][1], "misses": best[0][2], "violations": best[0][3]}
+    return {"low": best[0][1], "high": best[-1][1], "misses": score}
 
 
 def summary(run_meta, decisions, images, q, effort, policy, classifier, fit):
     device = run_meta["device"]
     lines = [f"# Format benchmark, API {device['api_level']} (Android {device['release']})", "",
              f"Analyzed {run_meta['analyzed_at']} at commit `{run_meta['commit'][:12]}`. Device: `{device['fingerprint']}`.",
-             f"App settings: WebP lossy quality **{q}**, WebP lossless effort **{effort}**. "
+             f"App settings: Auto picks PNG or WebP lossless effort **{effort}**, lossy {'allowed' if policy['auto_lossy'] else 'off'}; "
+             f"WebP lossy reference quality **{q}** (columns and shadow run only). "
              f"Policy: {policy['gate_metric']} >= {policy['gate_min']}, PNG margin {policy['png_margin']:.0%}, lossy ratio {policy['lossy_ratio']:.2f}x ({policy['lossy_ratio_note']}), "
              f"time budget {policy['time_budget_ms']} ms. Rules: `docs/auto-format.md`.", ""]
 
@@ -239,8 +239,9 @@ def summary(run_meta, decisions, images, q, effort, policy, classifier, fit):
               f"- **Size regret** (chosen / oracle - 1; negative means smaller than the oracle but against the policy): mean {np.mean(regrets):.1%}, worst {max(regrets):.1%}",
               f"- **Gate violations:** {violations}",
               f"- **Classifier time:** median {np.median(times):.2f} ms, max {times[-1]:.2f} ms (emulator)",
-              f"- **Best `LOSSY_AREA` range on this corpus:** {fit['low']:.2f} to {fit['high']:.2f} ({fit['misses']} disagreements, "
-              f"{fit['violations']} gate violations); current {classifier['lossy_area']:.2f}", ""]
+              f"- **Best `WEBP_AREA` range on this corpus:** {fit['low']:.2f} to {fit['high']:.2f} ({fit['misses']} disagreements); "
+              f"current {classifier['webp_area']:.2f}",
+              "- **Size vs quality of every lossy setting:** `quality.md`, `quality.png`", ""]
 
     lines += ["| Class | Images | Oracle PNG | Oracle WebP lossless | Oracle WebP lossy | Classifier agrees | JPEG would win |",
               "|---|--:|--:|--:|--:|--:|--:|"]

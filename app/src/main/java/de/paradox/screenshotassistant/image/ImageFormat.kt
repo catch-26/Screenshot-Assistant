@@ -17,22 +17,18 @@ enum class ImageFormat(val label: String, val fixed: Encoding?) {
     fun encodingFor(image: Bitmap): Encoding = fixed ?: AutoFormat.choose(image)
 }
 
-// How a file is actually written. Manual WEBP was the deprecated WEBP at 100, which Android writes as lossless at effort 75.
+// How a file is actually written, always lossless or at maximum quality. Manual WEBP was the deprecated WEBP at 100,
+// which Android writes as lossless at effort 75.
 enum class Encoding(
     val label: String,
-    val detail: String?,
     private val compressFormat: Bitmap.CompressFormat,
     val quality: Int,
     private val extension: String,
     val mimeType: String
 ) {
-    JPEG("JPG", null, Bitmap.CompressFormat.JPEG, 100, "jpg", "image/jpeg"),
-    PNG("PNG", null, Bitmap.CompressFormat.PNG, 100, "png", "image/png"),
-    WEBP_LOSSLESS("WEBP", "lossless", Bitmap.CompressFormat.WEBP_LOSSLESS, 75, "webp", "image/webp"),
-    WEBP_LOSSY("WEBP", "lossy", Bitmap.CompressFormat.WEBP_LOSSY, 95, "webp", "image/webp");
-
-    val fullLabel: String
-        get() = listOfNotNull(label, detail).joinToString(" ")
+    JPEG("JPG", Bitmap.CompressFormat.JPEG, 100, "jpg", "image/jpeg"),
+    PNG("PNG", Bitmap.CompressFormat.PNG, 100, "png", "image/png"),
+    WEBP_LOSSLESS("WEBP", Bitmap.CompressFormat.WEBP_LOSSLESS, 75, "webp", "image/webp");
 
     fun encode(image: Bitmap, stream: OutputStream): Boolean = image.compress(compressFormat, quality, stream)
 
