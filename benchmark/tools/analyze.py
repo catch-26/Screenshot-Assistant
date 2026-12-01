@@ -1,4 +1,4 @@
-"""Scores one device benchmark run and writes benchmark/results/api<NN>/.
+"""Scores one device benchmark run and writes the results folder for one API level.
 
 Usage: python3 analyze.py <device dir> <output dir>
 

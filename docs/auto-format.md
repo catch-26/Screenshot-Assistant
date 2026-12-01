@@ -74,7 +74,7 @@ Code: `app/src/main/java/.../image/AutoFormat.kt`, pure Kotlin over rows of ARGB
 
 Before lossy was turned off, the decision was: `photoArea >= 0.10` gives WebP lossy at quality 90, later 95; `photoArea <= 0.05` gives PNG; anything in between WebP lossless.
 
-`flat` and `colors` are measured and reported but not used yet. Starting values come from the desktop dry run: every UI screenshot had `photoArea` at most 0.02, every screen the oracle wanted lossy had at least 0.14, even a photo viewer with black bars (the photo dominates the file size long before it dominates the area). Skia's WebP lossless runs at `method = 0`, and in the dry run that made it larger than PNG on UI, hence PNG for plain UI. The first emulator run (API 34 and 36, `benchmark/results/`) confirmed these values: Auto matches the oracle on 24 of 27 images, every UI screenshot gets PNG, every photo screen gets WebP lossy, and any `LOSSY_AREA` from 0.02 to 0.13 gives the same result. The three differences: `wiki-crop` (PNG where WebP lossless is 33 % smaller, on a 123 KiB file), `article` (lossy where lossy is only 3.8x smaller, under the ratio rule) and `home-wallpaper` (lossy at SSIMULACRA2 77.8, just under the gate of 80; the next passing WebP setting is quality 100). Sizes and quality were the same on both API levels; the classifier took about 4 ms per 1080x2400 image on the emulator.
+`flat` and `colors` are measured and reported but not used yet. Starting values come from the desktop dry run: every UI screenshot had `photoArea` at most 0.02, every screen the oracle wanted lossy had at least 0.14, even a photo viewer with black bars (the photo dominates the file size long before it dominates the area). Skia's WebP lossless runs at `method = 0`, and in the dry run that made it larger than PNG on UI, hence PNG for plain UI. The first emulator run (API 34 and 36) confirmed these values: Auto matches the oracle on 24 of 27 images, every UI screenshot gets PNG, every photo screen gets WebP lossy, and any `LOSSY_AREA` from 0.02 to 0.13 gives the same result. The three differences: `wiki-crop` (PNG where WebP lossless is 33 % smaller, on a 123 KiB file), `article` (lossy where lossy is only 3.8x smaller, under the ratio rule) and `home-wallpaper` (lossy at SSIMULACRA2 77.8, just under the gate of 80; the next passing WebP setting is quality 100). Sizes and quality were the same on both API levels; the classifier took about 4 ms per 1080x2400 image on the emulator.
 
 **When it runs:** when the editor opens (on the full screenshot, to show the expected format right away) and again on the final cropped and edited image when saving or sharing. If the second decision differs, the format chip updates before the file is written.
 
@@ -94,12 +94,12 @@ Before lossy was turned off, the decision was: `photoArea >= 0.10` gives WebP lo
 | Build the corpus (download, compose, render synthetic UIs) | Cloud session, once; output committed | Needs a browser and network; output must be fixed so runs stay comparable |
 | Encode every image with every candidate, measure size and time, run the classifier | GitHub Actions, Android emulator (`format-benchmark.yml`), one job per API level | Must be the real `Bitmap.compress` of that Android version; no local Android tooling needed |
 | Score quality (SSIMULACRA2, SSIM, PSNR), apply the oracle, compare with the classifier, fit suggested thresholds | Same workflow, Python (`benchmark/tools/analyze.py`) | Desktop decoding of WebP is exact and the maths is easier in numpy |
-| Commit results | Same workflow, to the branch it ran on | Results are reviewed and merged with the change that caused them |
+| Keep results | Same workflow, uploaded as the artifact `format-benchmark-results`; nothing is committed | Results are not part of the app; the numbers decisions rest on go into `docs/compression-quality.md` |
 | Classify on the device | App | The only part that ships |
 
 **Instrumented benchmark:** `app/src/androidTest/.../FormatBenchmarkTest.kt`. It is skipped unless the runner argument `benchmark=true` is set, so normal instrumented runs are unaffected. Encoder grid: PNG; WebP lossless effort 0, 25, 50, 75, 100; WebP lossy quality 70, 75, 80, 85, 90, 95, 100; JPEG 70, 75, 80, 85, 90, 95, 98, 100 (shadow candidate, never picked by the app). Each encode runs 3 times after one warm-up; the median time is kept. Lossy outputs are pulled from the emulator for scoring.
 
-**Results:** `benchmark/results/api<NN>/` with `encodes.csv` (one row per image and setting), `decisions.csv` (one row per image: features, classifier choice, oracle choice, size regret), `summary.md` (tables), `quality.md` and `quality.png` (size against SSIMULACRA2 and SSIM for every lossy setting, `benchmark/tools/plot_quality.py`), and `meta.json` (API level, device fingerprint, app constants, policy, commit, date).
+**Results** (artifact, one folder `api<NN>/` per API level): `encodes.csv` (one row per image and setting), `decisions.csv` (one row per image: features, classifier choice, oracle choice, size regret), `summary.md` (tables), `quality.md` and `quality.png` (size against SSIMULACRA2 and SSIM for every lossy setting, `benchmark/tools/plot_quality.py`), and `meta.json` (API level, device fingerprint, app constants, policy, commit, date).
 
 **Quality of the classifier** is reported as:
 
@@ -107,7 +107,7 @@ Before lossy was turned off, the decision was: `photoArea >= 0.10` gives WebP lo
 - size regret: chosen size / oracle size - 1, mean and worst case;
 - gate violations: images where Auto chose lossy but the quality gate fails (must be 0).
 
-**When to rerun:** on a pull request that touches the corpus, the classifier, the encoder settings or the benchmark code (automatic), after raising `targetSdk` or `compileSdk`, and by hand from the Actions tab (`Format benchmark` > Run workflow) with a list of API levels.
+**When to rerun:** by hand from the Actions tab (`Format benchmark` > Run workflow, with a list of API levels) after changing the corpus, the classifier, the encoder settings or the benchmark code, and after raising `targetSdk` or `compileSdk`. The workflow never commits.
 
 ## 8. Plan
 

@@ -9,21 +9,13 @@ on:
       runs:
         description: Timed encodes per setting
         default: '3'
-  pull_request:
-    paths:
-      - benchmark/corpus/**
-      - benchmark/tools/**
-      - app/src/main/java/de/paradox/screenshotassistant/image/AutoFormat.kt
-      - app/src/main/java/de/paradox/screenshotassistant/image/ImageFormat.kt
-      - app/src/androidTest/java/de/paradox/screenshotassistant/benchmark/**
-      - .github/workflows/format-benchmark.yml
 
 concurrency:
   group: format-benchmark-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   device:
@@ -76,8 +68,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -91,15 +81,10 @@ jobs:
           for meta in $(find device -name meta.json); do
             dir="$(dirname "$meta")"
             api="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["api_level"])' "$meta")"
-            python3 benchmark/tools/analyze.py "$dir" "benchmark/results/api$api"
-            cat "benchmark/results/api$api/summary.md" >> "$GITHUB_STEP_SUMMARY"
+            python3 benchmark/tools/analyze.py "$dir" "results/api$api"
+            cat "results/api$api/summary.md" >> "$GITHUB_STEP_SUMMARY"
           done
-      - name: Commit results
-        if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add benchmark/results
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Benchmark: update format benchmark results" -m "Run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: format-benchmark-results
+          path: results
