@@ -5,7 +5,7 @@
     "fingerprint": "google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys",
     "abi": "x86_64",
     "runs": 3,
-    "timestamp_ms": 1796118753461,
+    "timestamp_ms": 1796122909188,
     "classifier": {
       "row_step": 8,
       "tile": 64,
@@ -30,8 +30,8 @@
     "time_budget_ms": 1500,
     "lossy_ratio_note": "auto: geometric middle of UI max 2.61x and photo min 2.98x at q100, gap"
   },
-  "commit": "c28cb40ebb939e06ef6d4d18fbc0eae9c95a20b7",
-  "analyzed_at": "2026-12-01T10:05:55+00:00",
+  "commit": "d97da7be6cce22399b7ce49c2e98e2fef9761b5c",
+  "analyzed_at": "2026-12-01T11:21:20+00:00",
   "tools": {
     "pillow": "13.0.0",
     "libwebp_decoder": "1.6.0",
