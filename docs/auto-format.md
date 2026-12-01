@@ -72,7 +72,7 @@ Code: `app/src/main/java/.../image/AutoFormat.kt`, pure Kotlin over rows of ARGB
 
 **Decision:**
 
-1. `photoArea >= LOSSY_AREA` (0.10) gives WebP lossy at quality `Q` (90).
+1. `photoArea >= LOSSY_AREA` (0.10) gives WebP lossy at quality `Q` (95; it was 90 until the maintainer chose 95 for more headroom: +2 SSIMULACRA2 points for about 41 % larger lossy files).
 2. `photoArea <= PNG_AREA_MAX` (0.05) gives PNG.
 3. Anything in between gives WebP lossless at effort `LOSSLESS_EFFORT` (75).
 
