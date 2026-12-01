@@ -1,5 +1,38 @@
 # Size vs quality, api36, Android encoders
 
+## Overview: lossless against q95 and q100
+
+Medians. Size relative to the smallest lossless file of each image. Plot: `overview.png`.
+
+| Class | Setting | SSIMULACRA2 | SSIM | size | KiB |
+|---|---|--:|--:|--:|--:|
+| UI | PNG | 100.0 | 1.000 | 1.00 | 216 |
+| UI | WebP lossless | 100.0 | 1.000 | 1.65 | 415 |
+| UI | JPEG q100 | 91.2 | 0.998 | 1.50 | 312 |
+| UI | JPEG q95 | 90.0 | 0.996 | 1.03 | 216 |
+| UI | WebP q100 | 90.3 | 0.998 | 0.63 | 121 |
+| UI | WebP q95 | 88.8 | 0.997 | 0.53 | 103 |
+| photo | PNG | 100.0 | 1.000 | 1.08 | 1797 |
+| photo | WebP lossless | 100.0 | 1.000 | 1.00 | 1542 |
+| photo | JPEG q100 | 92.9 | 0.996 | 0.56 | 913 |
+| photo | JPEG q95 | 89.8 | 0.989 | 0.28 | 419 |
+| photo | WebP q100 | 88.6 | 0.989 | 0.28 | 398 |
+| photo | WebP q95 | 86.2 | 0.987 | 0.19 | 262 |
+| mixed | PNG | 100.0 | 1.000 | 1.05 | 1583 |
+| mixed | WebP lossless | 100.0 | 1.000 | 1.00 | 1455 |
+| mixed | JPEG q100 | 89.5 | 0.994 | 0.62 | 965 |
+| mixed | JPEG q95 | 87.7 | 0.986 | 0.31 | 470 |
+| mixed | WebP q100 | 87.0 | 0.993 | 0.30 | 491 |
+| mixed | WebP q95 | 85.3 | 0.991 | 0.21 | 381 |
+| all | PNG | 100.0 | 1.000 | 1.00 | 801 |
+| all | WebP lossless | 100.0 | 1.000 | 1.04 | 1040 |
+| all | JPEG q100 | 90.8 | 0.996 | 0.65 | 533 |
+| all | JPEG q95 | 88.7 | 0.993 | 0.37 | 291 |
+| all | WebP q100 | 88.2 | 0.995 | 0.34 | 245 |
+| all | WebP q95 | 87.2 | 0.994 | 0.26 | 182 |
+
+## Every lossy setting
+
 Lossy settings against the quality tiers of SSIMULACRA2. Cells: images at or above the tier, and median size relative to the smallest lossless file (PNG or WebP lossless). Plot: `quality.png`.
 
 | Setting | Class | median SSIMULACRA2 | worst | >= 90 | >= 85 | >= 80 | median size |

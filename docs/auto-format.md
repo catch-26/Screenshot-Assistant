@@ -122,15 +122,9 @@ Before lossy was turned off, the decision was: `photoArea >= 0.10` gives WebP lo
 
 - **PNG may rarely win on size.** WebP lossless is usually 20 to 40 % smaller than Android's PNG on screenshots. If the benchmark confirms that, Auto picks PNG only through the `PNG_MARGIN` compatibility rule, and that margin is the knob to decide on.
 - **JPEG in Auto:** decided by the maintainer after the first benchmark, based on the JPEG shadow run.
-- **Lossy in Auto:** off until there is a transparent setting (section 10) and, probably, a user-facing quality control.
+- **Lossy in Auto:** off for now. No numeric quality setting for users; a later lossy option would be a single on/off choice set from the benchmark (`docs/compression-quality.md`).
 - **Emulator timings are not phone timings.** Sizes and quality are exact (same encoder code); encode and classifier times are only comparable within one run.
 
 ## 10. Lossy WebP and visual transparency
 
-The target for any later lossy mode is **visually transparent**: no artifacts a person can see, measured as SSIMULACRA2 >= 90 ("visually lossless, not noticeable in a flicker test at 1:1" in the metric's own scale; 85 is "excellent", 80 "very high, not noticeable side by side"). Plot and table per API level: `benchmark/results/api<NN>/quality.png` and `quality.md`. Numbers below are from API 36; API 34 writes identical files.
-
-- **WebP q100 lossy is not lossless.** It is still VP8 with 4:2:0 chroma, so colour edges and text are softened. Median SSIMULACRA2 is 90.3 on UI, 88.6 on photos, 87.0 on mixed screens; worst 80.6 (`home-wallpaper`). Only 9 of 27 images reach 90; all reach 80 and 25 of 27 reach 85.
-- **Size:** q100 is 0.63 (UI), 0.28 (photo) and 0.30 (mixed) of the smallest lossless file, median. Compared with WebP lossless itself (effort 75) it is 0.12 to 0.71, median about 0.27.
-- **No Android WebP lossy setting is transparent on every image.** The curve flattens near 88 to 90 and stops at q100. JPEG at q95 to q100 reaches higher scores on photos (median 89.8 and 92.9) but at 0.28 and 0.56 of lossless, and is larger than lossless on UI.
-- **Sweet spots on this corpus:** for photos, WebP q95 to q100 keeps every image at 85 or more at about 0.2 to 0.3 of lossless; below q90 the score drops faster than the size. For UI, lossy saves less (0.4 to 0.6 of PNG at q90 to q100) and never reaches 90 on most images, so UI should stay lossless.
-
+Measured quality and size of every lossy setting, how to read the metrics, and the decision record for lossy modes: `docs/compression-quality.md`.
