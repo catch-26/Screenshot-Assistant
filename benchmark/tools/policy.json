@@ -1,4 +1,6 @@
 {
+  "auto_lossy": false,
+  "lossy_reference_quality": 100,
   "gate_metric": "ssimulacra2",
   "gate_min": 80,
   "png_margin": 0.1,

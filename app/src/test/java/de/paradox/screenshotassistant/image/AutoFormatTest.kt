@@ -28,11 +28,11 @@ class AutoFormatTest {
     }
 
     @Test
-    fun fullScreenPhotoIsLossy() {
+    fun fullScreenPhotoIsWebp() {
         val result = features(::noise)
         assertEquals(1F, result.photoArea)
         assertTrue(result.flat < 0.01F)
-        assertEquals(AutoChoice.WEBP_LOSSY, AutoFormat.choose(result))
+        assertEquals(AutoChoice.WEBP_LOSSLESS, AutoFormat.choose(result))
     }
 
     @Test
@@ -43,9 +43,16 @@ class AutoFormatTest {
     }
 
     @Test
-    fun photoInViewerIsLossy() {
+    fun photoInViewerStaysPng() {
         val result = features { x, y -> if (y in 800..1520) noise(x, y) else 0xFF000000.toInt() }
-        assertEquals(AutoChoice.WEBP_LOSSY, AutoFormat.choose(result))
+        assertTrue(result.photoArea in 0.25F..0.35F)
+        assertEquals(AutoChoice.PNG, AutoFormat.choose(result))
+    }
+
+    @Test
+    fun mostlyPhotoIsWebp() {
+        val result = features { x, y -> if (y < 1800) noise(x, y) else 0xFFFFFFFF.toInt() }
+        assertEquals(AutoChoice.WEBP_LOSSLESS, AutoFormat.choose(result))
     }
 
     @Test

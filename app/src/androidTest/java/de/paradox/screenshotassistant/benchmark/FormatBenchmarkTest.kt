@@ -89,8 +89,7 @@ class FormatBenchmarkTest {
             put("tile", AutoFormat.TILE)
             put("tile_flat_max", AutoFormat.TILE_FLAT_MAX.toDouble())
             put("tile_colors_min", AutoFormat.TILE_COLORS_MIN)
-            put("lossy_area", AutoFormat.LOSSY_AREA.toDouble())
-            put("png_area_max", AutoFormat.PNG_AREA_MAX.toDouble())
+            put("webp_area", AutoFormat.WEBP_AREA.toDouble())
             put("color_cap", AutoFormat.COLOR_CAP)
         })
         put("encodings", JSONObject().apply {
