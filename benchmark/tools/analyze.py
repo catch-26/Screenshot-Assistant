@@ -88,7 +88,7 @@ class Image_:
 
     def decide(self, lossy, effort, policy):
         lossless = self.lossless_winner(effort, policy)
-        if lossy is not None and self.passes(lossy, policy) and int(lossy["bytes"]) <= int(lossless["bytes"]) * (1 - policy["lossy_gain"]):
+        if lossy is not None and self.passes(lossy, policy) and int(lossless["bytes"]) / int(lossy["bytes"]) >= policy["lossy_ratio"]:
             return lossy
         return lossless
 
@@ -135,6 +135,7 @@ def main():
     for e in encodes:
         images.setdefault(e["image"], []).append(e)
     images = {name: Image_(name, rows[0]["class"], rows) for name, rows in images.items()}
+    calibrate_lossy_ratio(images, q, effort, policy)
 
     decisions = read_csv(device / "decisions.csv")
     for d in decisions:
@@ -185,6 +186,19 @@ def main():
     (out / "summary.md").write_text(summary(run_meta, decisions, images, q, effort, policy, classifier, fit))
 
 
+def calibrate_lossy_ratio(images, q, effort, policy):
+    """Sets the lossy ratio between UI and photo screenshots for the app's quality, unless policy.json fixes it."""
+    if policy.get("lossy_ratio") != "auto":
+        policy["lossy_ratio_note"] = "fixed in policy.json"
+        return
+    ratio = {name: int(im.lossless_winner(effort, policy)["bytes"]) / int(im.get("webp_lossy", q)["bytes"]) for name, im in images.items()}
+    ui = max(r for name, r in ratio.items() if images[name].group == "static")
+    photo = min(r for name, r in ratio.items() if images[name].group == "photo")
+    policy["lossy_ratio"] = (ui * photo) ** 0.5
+    gap = "gap" if ui < photo else "OVERLAP, UI and photo ratios overlap"
+    policy["lossy_ratio_note"] = f"auto: geometric middle of UI max {ui:.2f}x and photo min {photo:.2f}x at q{q}, {gap}"
+
+
 def fit_lossy_area(decisions, images, q, effort, policy, png_area_max):
     results = []
     for threshold in [i / 100 for i in range(1, 101)]:
@@ -212,7 +226,7 @@ def summary(run_meta, decisions, images, q, effort, policy, classifier, fit):
     lines = [f"# Format benchmark, API {device['api_level']} (Android {device['release']})", "",
              f"Analyzed {run_meta['analyzed_at']} at commit `{run_meta['commit'][:12]}`. Device: `{device['fingerprint']}`.",
              f"App settings: WebP lossy quality **{q}**, WebP lossless effort **{effort}**. "
-             f"Policy: {policy['gate_metric']} >= {policy['gate_min']}, PNG margin {policy['png_margin']:.0%}, lossy gain {policy['lossy_gain']:.0%}, "
+             f"Policy: {policy['gate_metric']} >= {policy['gate_min']}, PNG margin {policy['png_margin']:.0%}, lossy ratio {policy['lossy_ratio']:.2f}x ({policy['lossy_ratio_note']}), "
              f"time budget {policy['time_budget_ms']} ms. Rules: `docs/auto-format.md`.", ""]
 
     n = len(decisions)

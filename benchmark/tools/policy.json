@@ -1,7 +1,7 @@
 {
   "gate_metric": "ssimulacra2",
   "gate_min": 80,
-  "png_margin": 0.10,
-  "lossy_gain": 0.80,
+  "png_margin": 0.1,
+  "lossy_ratio": "auto",
   "time_budget_ms": 1500
 }
