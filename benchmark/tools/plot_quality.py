@@ -2,7 +2,7 @@
 
 Usage: python3 plot_quality.py <results dir>
 
-Reads <results dir>/encodes.csv (written by analyze.py) and writes quality.png and quality.md next to it.
+Reads <results dir>/encodes.csv (written by analyze.py) and writes quality.png, overview.png and quality.md next to it.
 Size is relative to the smallest lossless file the app can write for that image (PNG or WebP lossless).
 """
 
@@ -18,6 +18,10 @@ import numpy as np
 
 CLASSES = ("static", "photo", "mixed")
 SERIES = {"webp_lossy": ("WebP lossy", "#2a6fdb"), "jpeg": ("JPEG", "#d9822b")}
+OVERVIEW = (("png", 100, "PNG", "#2e8b57", "s"), ("webp_lossless", 75, "WebP lossless", "#7b3fbf", "D"),
+            ("jpeg", 100, "JPEG q100", "#d9822b", "o"), ("jpeg", 95, "JPEG q95", "#f0b27a", "o"),
+            ("webp_lossy", 100, "WebP q100", "#2a6fdb", "^"), ("webp_lossy", 95, "WebP q95", "#8fb3ef", "^"))
+NAMES = {"static": "UI", "photo": "photo", "mixed": "mixed"}
 TIERS = ((90, "90 visually lossless"), (85, "85 excellent"), (80, "80 very high"))
 
 
@@ -82,8 +86,50 @@ def plot(images, results, title):
     plt.close(fig)
 
 
+def overview_values(images, cls, fmt_, q):
+    ims = [im for im in images.values() if (cls is None or im["class"] == cls) and (fmt_, q) in im["encodes"]]
+    es = [im["encodes"][(fmt_, q)] for im in ims]
+    return {"size": [int(e["bytes"]) / im["lossless"] for e, im in zip(es, ims)], "s2": [float(e["ssimulacra2"]) for e in es],
+            "ssim": [float(e["ssim"]) for e in es], "kib": [int(e["bytes"]) / 1024 for e in es]}
+
+
+def plot_overview(images, results, title):
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5.5), sharey=True)
+    for ax, cls in zip(axes, CLASSES):
+        for fmt_, q, name, color, marker in OVERVIEW:
+            v = overview_values(images, cls, fmt_, q)
+            ax.scatter(v["size"], v["s2"], color=color, marker=marker, alpha=0.25, s=18)
+            ax.scatter(np.median(v["size"]), np.median(v["s2"]), color=color, marker=marker, s=110, edgecolor="black", label=name, zorder=3)
+        for level, text in TIERS:
+            ax.axhline(level, color="#888", lw=0.8, ls="--")
+            ax.text(0.02, level + 0.4, text, fontsize=8, color="#555")
+        ax.set_title(f"{NAMES[cls]} ({sum(im['class'] == cls for im in images.values())} images)")
+        ax.set_xlabel("size relative to smallest lossless (PNG or WebP lossless)")
+        ax.set_xlim(0, 2.4)
+        ax.set_ylim(76, 101.5)
+        ax.grid(alpha=0.25)
+    axes[0].set_ylabel("SSIMULACRA2 (100 = lossless)")
+    axes[0].legend(loc="lower right", fontsize=8)
+    fig.suptitle(f"{title}. Large markers: median, small: each image")
+    fig.tight_layout()
+    fig.savefig(results / "overview.png", dpi=110)
+    plt.close(fig)
+
+
+def overview_table(images):
+    lines = ["## Overview: lossless against q95 and q100", "",
+             "Medians. Size relative to the smallest lossless file of each image. Plot: `overview.png`.", "",
+             "| Class | Setting | SSIMULACRA2 | SSIM | size | KiB |", "|---|---|--:|--:|--:|--:|"]
+    for cls in CLASSES + (None,):
+        for fmt_, q, name, _, _ in OVERVIEW:
+            v = overview_values(images, cls, fmt_, q)
+            lines.append(f"| {NAMES.get(cls, 'all')} | {name} | {np.median(v['s2']):.1f} | {np.median(v['ssim']):.3f} | "
+                         f"{np.median(v['size']):.2f} | {np.median(v['kib']):.0f} |")
+    return lines + [""]
+
+
 def table(images, title):
-    lines = [f"# {title}", "",
+    lines = [f"# {title}", ""] + overview_table(images) + ["## Every lossy setting", "",
              "Lossy settings against the quality tiers of SSIMULACRA2. Cells: images at or above the tier, "
              "and median size relative to the smallest lossless file (PNG or WebP lossless). Plot: `quality.png`.", "",
              "| Setting | Class | median SSIMULACRA2 | worst | >= 90 | >= 85 | >= 80 | median size |", "|---|---|--:|--:|--:|--:|--:|--:|"]
@@ -102,6 +148,7 @@ def main(results):
     images = load(results)
     title = f"Size vs quality, {results.name}, Android encoders"
     plot(images, results, title)
+    plot_overview(images, results, title)
     (results / "quality.md").write_text(table(images, title))
 
 
