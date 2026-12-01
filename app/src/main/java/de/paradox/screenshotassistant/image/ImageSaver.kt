@@ -20,7 +20,7 @@ private const val PRIMARY_VOLUME = "primary"
 private const val TREE_FLAGS = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
 
 sealed interface SaveResult {
-    data class Saved(val folder: String) : SaveResult
+    data class Saved(val folder: String, val encoding: Encoding) : SaveResult
     data object NoAccess : SaveResult
     data class Failed(val error: Exception) : SaveResult
 }
@@ -81,7 +81,7 @@ private fun Context.folderName(folder: Uri): String {
     return name ?: folder.lastPathSegment.orEmpty()
 }
 
-fun Context.saveImage(image: Bitmap, format: ImageFormat): SaveResult {
+fun Context.saveImage(image: Bitmap, format: Encoding): SaveResult {
     if (!hasSaveAccess()) {
         return SaveResult.NoAccess
     }
@@ -91,14 +91,14 @@ fun Context.saveImage(image: Bitmap, format: ImageFormat): SaveResult {
             null -> saveToMediaStore(image, format, fileName)
             else -> saveToFolder(folder, image, format, fileName)
         }
-        SaveResult.Saved(saveFolderLabel())
+        SaveResult.Saved(saveFolderLabel(), format)
     } catch (e: Exception) {
         Log.e(LOG_TAG, "Could not save $fileName", e)
         SaveResult.Failed(e)
     }
 }
 
-private fun Context.saveToMediaStore(image: Bitmap, format: ImageFormat, fileName: String) {
+private fun Context.saveToMediaStore(image: Bitmap, format: Encoding, fileName: String) {
     val values = ContentValues().apply {
         put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
         put(MediaStore.MediaColumns.MIME_TYPE, format.mimeType)
@@ -116,7 +116,7 @@ private fun Context.saveToMediaStore(image: Bitmap, format: ImageFormat, fileNam
     }
 }
 
-private fun Context.saveToFolder(folder: Uri, image: Bitmap, format: ImageFormat, fileName: String) {
+private fun Context.saveToFolder(folder: Uri, image: Bitmap, format: Encoding, fileName: String) {
     val uri = DocumentsContract.createDocument(contentResolver, folder.rootDocument, format.mimeType, fileName)
         ?: throw IOException("Could not create $fileName in $folder")
     try {
@@ -127,11 +127,11 @@ private fun Context.saveToFolder(folder: Uri, image: Bitmap, format: ImageFormat
     }
 }
 
-private fun Context.writeImage(uri: Uri, image: Bitmap, format: ImageFormat) {
+private fun Context.writeImage(uri: Uri, image: Bitmap, format: Encoding) {
     val stream = contentResolver.openOutputStream(uri) ?: throw IOException("Could not open $uri")
     stream.use {
         if (!format.encode(image, it)) {
-            throw IOException("Could not encode the image as ${format.name}")
+            throw IOException("Could not encode the image as ${format.label}")
         }
     }
 }
