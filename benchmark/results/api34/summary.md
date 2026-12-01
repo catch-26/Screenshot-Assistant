@@ -1,55 +1,56 @@
 # Format benchmark, API 34 (Android 14)
 
-Analyzed 2026-12-01T02:36:48+00:00 at commit `e06589b15c42`. Device: `google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys`.
-App settings: WebP lossy quality **95**, WebP lossless effort **75**. Policy: ssimulacra2 >= 80, PNG margin 10%, lossy ratio 3.55x (auto: geometric middle of UI max 3.15x and photo min 4.00x at q95, gap), time budget 1500 ms. Rules: `docs/auto-format.md`.
+Analyzed 2026-12-01T10:05:55+00:00 at commit `c28cb40ebb93`. Device: `google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys`.
+App settings: Auto picks PNG or WebP lossless effort **75**, lossy off; WebP lossy reference quality **100** (columns and shadow run only). Policy: ssimulacra2 >= 80, PNG margin 10%, lossy ratio 2.79x (auto: geometric middle of UI max 2.61x and photo min 2.98x at q100, gap), time budget 1500 ms. Rules: `docs/auto-format.md`.
 
 ## Classifier
 
-- **Agreement with oracle: 24/27**
-- **Size regret** (chosen / oracle - 1; negative means smaller than the oracle but against the policy): mean -3.7%, worst 47.4%
-- **Gate violations:** 1
-- **Classifier time:** median 4.26 ms, max 15.82 ms (emulator)
-- **Best `LOSSY_AREA` range on this corpus:** 0.02 to 0.13 (3 disagreements, 1 gate violations); current 0.10
+- **Agreement with oracle: 22/27**
+- **Size regret** (chosen / oracle - 1; negative means smaller than the oracle but against the policy): mean 1.9%, worst 47.4%
+- **Gate violations:** 0
+- **Classifier time:** median 4.34 ms, max 25.65 ms (emulator)
+- **Best `WEBP_AREA` range on this corpus:** 0.36 to 0.41 (5 disagreements); current 0.38
+- **Size vs quality of every lossy setting:** `quality.md`, `quality.png`
 
 | Class | Images | Oracle PNG | Oracle WebP lossless | Oracle WebP lossy | Classifier agrees | JPEG would win |
 |---|--:|--:|--:|--:|--:|--:|
 | static | 12 | 11 | 1 | 0 | 11 | 0 |
-| photo | 8 | 0 | 0 | 8 | 8 | 1 |
-| mixed | 7 | 1 | 1 | 5 | 5 | 1 |
+| photo | 8 | 4 | 4 | 0 | 7 | 1 |
+| mixed | 7 | 5 | 2 | 0 | 4 | 1 |
 
 ## Per image
 
 Sizes in KiB. `best` columns: smallest setting of the grid that passes the quality gate.
 
-| Image | photo_area | flat | Auto | Oracle | PNG | WebP LL | WebP q95 (SSIMULACRA2, SSIM) | best WebP lossy | best JPEG | regret |
+| Image | photo_area | flat | Auto | Oracle | PNG | WebP LL | WebP q100 (SSIMULACRA2, SSIM) | best WebP lossy | best JPEG | regret |
 |---|--:|--:|---|---|--:|--:|--:|---|---|--:|
-| static/app-draw | 0.00 | 0.95 | PNG | PNG | 225 | 399 | 81 (88.7, 0.9957) | q70 36 | q70 92 | 0.0% |
-| static/app-editor | 0.00 | 0.94 | PNG | PNG | 258 | 320 | 92 (89.6, 0.9984) | q70 48 | q75 130 | 0.0% |
-| static/app-setup | 0.00 | 0.97 | PNG | PNG | 147 | 277 | 91 (86.1, 0.9947) | q70 50 | q80 131 | 0.0% |
-| static/chart-light | 0.00 | 0.76 | PNG | PNG | 122 | 420 | 44 (89.9, 0.9959) | q70 23 | q75 70 | 0.0% |
-| static/chat-dark | 0.00 | 0.97 | PNG | PNG | 193 | 296 | 112 (85.5, 0.9968) | q80 67 | q85 155 | 0.0% |
-| static/code-dark | 0.00 | 0.97 | PNG | PNG | 172 | 575 | 100 (88.9, 0.9974) | q70 47 | q80 107 | 0.0% |
-| static/desktop-dark-crop | 0.02 | 0.89 | PNG | PNG | 427 | 423 | 253 (87.5, 0.9987) | q75 146 | q90 349 | 0.0% |
-| static/gmessages | 0.00 | 0.96 | PNG | PNG | 349 | 1040 | 111 (90.0, 0.9984) | q70 58 | q70 137 | 0.0% |
-| static/imessage | 0.02 | 0.88 | PNG | PNG | 433 | 640 | 139 (82.5, 0.9882) | q80 82 | q90 220 | 0.0% |
-| static/inbox-light | 0.00 | 0.96 | PNG | PNG | 278 | 411 | 150 (91.9, 0.9991) | q70 81 | q75 164 | 0.0% |
-| static/settings-light | 0.00 | 0.97 | PNG | PNG | 206 | 492 | 105 (91.3, 0.9990) | q70 57 | q70 111 | 0.0% |
-| static/wiki-crop | 0.02 | 0.96 | PNG | WEBP_LOSSLESS | 123 | 83 | 48 (83.8, 0.9947) | q75 27 | q85 70 | 47.4% |
-| photo/camera-portrait | 0.51 | 0.35 | WEBP_LOSSY | WEBP_LOSSY | 1759 | 1472 | 232 (85.9, 0.9860) | q90 143 | q80 173 | 0.0% |
-| photo/camera-street-crowd | 0.86 | 0.20 | WEBP_LOSSY | WEBP_LOSSY | 2412 | 2116 | 391 (89.6, 0.9885) | q85 195 | q75 252 | 0.0% |
-| photo/fullscreen-glitter | 1.00 | 0.00 | WEBP_LOSSY | WEBP_LOSSY | 4854 | 4675 | 1206 (85.4, 0.9558) | q85 787 | q85 842 | 0.0% |
-| photo/lockscreen-festival | 0.98 | 0.09 | WEBP_LOSSY | WEBP_LOSSY | 3204 | 2864 | 544 (87.4, 0.9790) | q90 368 | q80 364 | 0.0% |
-| photo/viewer-landscape-carts | 0.14 | 0.84 | WEBP_LOSSY | WEBP_LOSSY | 729 | 1341 | 182 (84.5, 0.9938) | q80 93 | q80 148 | 0.0% |
-| photo/viewer-landscape-van | 0.27 | 0.74 | WEBP_LOSSY | WEBP_LOSSY | 1031 | 1468 | 201 (85.5, 0.9874) | q85 105 | q80 158 | 0.0% |
-| photo/viewer-portrait-cap | 0.23 | 0.76 | WEBP_LOSSY | WEBP_LOSSY | 801 | 1258 | 97 (89.5, 0.9947) | q80 40 | q70 70 | 0.0% |
-| photo/viewer-portrait-dark | 0.41 | 0.52 | WEBP_LOSSY | WEBP_LOSSY | 1836 | 1613 | 292 (86.4, 0.9836) | q90 189 | q85 199 | 0.0% |
-| mixed/article | 0.20 | 0.72 | WEBP_LOSSY | WEBP_LOSSLESS | 1280 | 1118 | 401 (90.4, 0.9962) | q80 206 | q80 329 | -64.1% |
-| mixed/chat-photos | 0.20 | 0.75 | WEBP_LOSSY | WEBP_LOSSY | 855 | 892 | 136 (87.2, 0.9916) | q85 69 | q80 123 | 0.0% |
-| mixed/feed | 0.51 | 0.47 | WEBP_LOSSY | WEBP_LOSSY | 1728 | 1655 | 239 (84.5, 0.9794) | q90 155 | q85 208 | 0.0% |
-| mixed/gallery-grid | 0.75 | 0.28 | WEBP_LOSSY | WEBP_LOSSY | 3309 | 2829 | 717 (85.3, 0.9833) | q90 505 | q90 628 | 0.0% |
-| mixed/home-wallpaper | 0.88 | 0.15 | WEBP_LOSSY | PNG | 2491 | 2434 | 437 (79.9, 0.9790) | q100 628 | q95 617 | -82.4% |
-| mixed/music | 0.36 | 0.33 | WEBP_LOSSY | WEBP_LOSSY | 1583 | 1455 | 381 (85.2, 0.9910) | q90 265 | q90 318 | 0.0% |
-| mixed/shop | 0.19 | 0.75 | WEBP_LOSSY | WEBP_LOSSY | 988 | 945 | 200 (87.7, 0.9918) | q85 109 | q80 170 | 0.0% |
+| static/app-draw | 0.00 | 0.95 | PNG | PNG | 225 | 399 | 100 (90.0, 0.9966) | q70 36 | q70 92 | 0.0% |
+| static/app-editor | 0.00 | 0.94 | PNG | PNG | 258 | 320 | 112 (90.6, 0.9991) | q70 48 | q75 130 | 0.0% |
+| static/app-setup | 0.00 | 0.97 | PNG | PNG | 147 | 277 | 108 (88.0, 0.9952) | q70 50 | q80 131 | 0.0% |
+| static/chart-light | 0.00 | 0.76 | PNG | PNG | 122 | 420 | 56 (90.7, 0.9962) | q70 23 | q75 70 | 0.0% |
+| static/chat-dark | 0.00 | 0.97 | PNG | PNG | 193 | 296 | 136 (86.2, 0.9976) | q80 67 | q85 155 | 0.0% |
+| static/code-dark | 0.00 | 0.97 | PNG | PNG | 172 | 575 | 116 (92.2, 0.9983) | q70 47 | q80 107 | 0.0% |
+| static/desktop-dark-crop | 0.02 | 0.89 | PNG | PNG | 427 | 423 | 300 (88.2, 0.9990) | q75 146 | q90 349 | 0.0% |
+| static/gmessages | 0.00 | 0.96 | PNG | PNG | 349 | 1040 | 134 (92.1, 0.9989) | q70 58 | q70 137 | 0.0% |
+| static/imessage | 0.02 | 0.88 | PNG | PNG | 433 | 640 | 174 (83.5, 0.9890) | q80 82 | q90 220 | 0.0% |
+| static/inbox-light | 0.00 | 0.96 | PNG | PNG | 278 | 411 | 182 (93.1, 0.9994) | q70 81 | q75 164 | 0.0% |
+| static/settings-light | 0.00 | 0.97 | PNG | PNG | 206 | 492 | 126 (93.2, 0.9996) | q70 57 | q70 111 | 0.0% |
+| static/wiki-crop | 0.02 | 0.96 | PNG | WEBP_LOSSLESS | 123 | 83 | 57 (85.1, 0.9955) | q75 27 | q85 70 | 47.4% |
+| photo/camera-portrait | 0.51 | 0.35 | WEBP_LOSSLESS | WEBP_LOSSLESS | 1759 | 1472 | 353 (88.1, 0.9887) | q90 143 | q80 173 | 0.0% |
+| photo/camera-street-crowd | 0.86 | 0.20 | WEBP_LOSSLESS | WEBP_LOSSLESS | 2412 | 2116 | 548 (91.0, 0.9913) | q85 195 | q75 252 | 0.0% |
+| photo/fullscreen-glitter | 1.00 | 0.00 | WEBP_LOSSLESS | PNG | 4854 | 4675 | 1546 (86.8, 0.9609) | q85 787 | q85 842 | -3.7% |
+| photo/lockscreen-festival | 0.98 | 0.09 | WEBP_LOSSLESS | WEBP_LOSSLESS | 3204 | 2864 | 801 (89.2, 0.9845) | q90 368 | q80 364 | 0.0% |
+| photo/viewer-landscape-carts | 0.14 | 0.84 | PNG | PNG | 729 | 1341 | 245 (85.1, 0.9948) | q80 93 | q80 148 | 0.0% |
+| photo/viewer-landscape-van | 0.27 | 0.74 | PNG | PNG | 1031 | 1468 | 299 (86.6, 0.9893) | q85 105 | q80 158 | 0.0% |
+| photo/viewer-portrait-cap | 0.23 | 0.76 | PNG | PNG | 801 | 1258 | 151 (91.2, 0.9958) | q80 40 | q70 70 | 0.0% |
+| photo/viewer-portrait-dark | 0.41 | 0.52 | WEBP_LOSSLESS | WEBP_LOSSLESS | 1836 | 1613 | 442 (89.5, 0.9885) | q90 189 | q85 199 | 0.0% |
+| mixed/article | 0.20 | 0.72 | PNG | WEBP_LOSSLESS | 1280 | 1118 | 502 (92.4, 0.9973) | q80 206 | q80 329 | 14.5% |
+| mixed/chat-photos | 0.20 | 0.75 | PNG | PNG | 855 | 892 | 201 (88.2, 0.9929) | q85 69 | q80 123 | 0.0% |
+| mixed/feed | 0.51 | 0.47 | WEBP_LOSSLESS | PNG | 1728 | 1655 | 399 (86.6, 0.9817) | q90 155 | q85 208 | -4.2% |
+| mixed/gallery-grid | 0.75 | 0.28 | WEBP_LOSSLESS | WEBP_LOSSLESS | 3309 | 2829 | 966 (86.0, 0.9864) | q90 505 | q90 628 | 0.0% |
+| mixed/home-wallpaper | 0.88 | 0.15 | WEBP_LOSSLESS | PNG | 2491 | 2434 | 628 (80.6, 0.9837) | q100 628 | q95 617 | -2.3% |
+| mixed/music | 0.36 | 0.33 | PNG | PNG | 1583 | 1455 | 491 (87.0, 0.9930) | q90 265 | q90 318 | 0.0% |
+| mixed/shop | 0.19 | 0.75 | PNG | PNG | 988 | 945 | 280 (88.3, 0.9929) | q85 109 | q80 170 | 0.0% |
 
 ## WebP lossy quality sweep
 
@@ -71,12 +72,12 @@ Median size relative to PNG and median encode time (ms).
 
 | Setting | static size | static ms | photo size | photo ms | mixed size | mixed ms |
 |---|--:|--:|--:|--:|--:|--:|
-| PNG | 1.00 | 94 | 1.00 | 553 | 1.00 | 309 |
-| WebP lossless 0 | 1.84 | 49 | 0.93 | 85 | 0.98 | 65 |
-| WebP lossless 25 | 1.83 | 48 | 0.93 | 88 | 0.98 | 67 |
-| WebP lossless 50 | 1.77 | 48 | 0.93 | 121 | 0.96 | 95 |
-| WebP lossless 75 | 1.65 | 51 | 0.93 | 232 | 0.96 | 160 |
-| WebP lossless 100 | 1.19 | 91 | 0.91 | 491 | 0.89 | 316 |
+| PNG | 1.00 | 85 | 1.00 | 579 | 1.00 | 305 |
+| WebP lossless 0 | 1.84 | 51 | 0.93 | 84 | 0.98 | 64 |
+| WebP lossless 25 | 1.83 | 50 | 0.93 | 89 | 0.98 | 67 |
+| WebP lossless 50 | 1.77 | 48 | 0.93 | 121 | 0.96 | 96 |
+| WebP lossless 75 | 1.65 | 55 | 0.93 | 228 | 0.96 | 160 |
+| WebP lossless 100 | 1.19 | 86 | 0.91 | 479 | 0.89 | 325 |
 
 ## JPEG shadow run
 
@@ -86,16 +87,16 @@ JPEG against WebP lossy at equal quality (smallest passing setting of each), the
 |---|---|---|---|---|
 | static/app-draw | static | q70 36 KiB | q70 92 KiB | WEBP_LOSSY q70 |
 | static/app-editor | static | q70 48 KiB | q75 130 KiB | WEBP_LOSSY q70 |
-| static/app-setup | static | q70 50 KiB | q80 131 KiB | PNG q100 |
+| static/app-setup | static | q70 50 KiB | q80 131 KiB | WEBP_LOSSY q70 |
 | static/chart-light | static | q70 23 KiB | q75 70 KiB | WEBP_LOSSY q70 |
-| static/chat-dark | static | q80 67 KiB | q85 155 KiB | PNG q100 |
+| static/chat-dark | static | q80 67 KiB | q85 155 KiB | WEBP_LOSSY q80 |
 | static/code-dark | static | q70 47 KiB | q80 107 KiB | WEBP_LOSSY q70 |
-| static/desktop-dark-crop | static | q75 146 KiB | q90 349 KiB | PNG q100 |
+| static/desktop-dark-crop | static | q75 146 KiB | q90 349 KiB | WEBP_LOSSY q75 |
 | static/gmessages | static | q70 58 KiB | q70 137 KiB | WEBP_LOSSY q70 |
 | static/imessage | static | q80 82 KiB | q90 220 KiB | WEBP_LOSSY q80 |
-| static/inbox-light | static | q70 81 KiB | q75 164 KiB | PNG q100 |
+| static/inbox-light | static | q70 81 KiB | q75 164 KiB | WEBP_LOSSY q70 |
 | static/settings-light | static | q70 57 KiB | q70 111 KiB | WEBP_LOSSY q70 |
-| static/wiki-crop | static | q75 27 KiB | q85 70 KiB | WEBP_LOSSLESS q75 |
+| static/wiki-crop | static | q75 27 KiB | q85 70 KiB | WEBP_LOSSY q75 |
 | photo/camera-portrait | photo | q90 143 KiB | q80 173 KiB | WEBP_LOSSY q90 |
 | photo/camera-street-crowd | photo | q85 195 KiB | q75 252 KiB | WEBP_LOSSY q85 |
 | photo/fullscreen-glitter | photo | q85 787 KiB | q85 842 KiB | WEBP_LOSSY q85 |
