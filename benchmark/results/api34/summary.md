@@ -1,6 +1,6 @@
 # Format benchmark, API 34 (Android 14)
 
-Analyzed 2026-11-30T23:28:39+00:00 at commit `754c16a58268`. Device: `google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys`.
+Analyzed 2026-12-01T00:22:55+00:00 at commit `811684b13a45`. Device: `google/sdk_gphone64_x86_64/emu64xa:14/UE1A.230829.050/12077443:userdebug/dev-keys`.
 App settings: WebP lossy quality **90**, WebP lossless effort **75**. Policy: ssimulacra2 >= 80, PNG margin 10%, lossy gain 80%, time budget 1500 ms. Rules: `docs/auto-format.md`.
 
 ## Classifier
@@ -8,7 +8,7 @@ App settings: WebP lossy quality **90**, WebP lossless effort **75**. Policy: ss
 - **Agreement with oracle: 24/27**
 - **Size regret** (chosen / oracle - 1; negative means smaller than the oracle but against the policy): mean -4.2%, worst 47.4%
 - **Gate violations:** 1
-- **Classifier time:** median 3.40 ms, max 16.73 ms (emulator)
+- **Classifier time:** median 4.83 ms, max 15.17 ms (emulator)
 - **Best `LOSSY_AREA` range on this corpus:** 0.02 to 0.13 (3 disagreements, 1 gate violations); current 0.10
 
 | Class | Images | Oracle PNG | Oracle WebP lossless | Oracle WebP lossy | Classifier agrees | JPEG would win |
@@ -71,12 +71,12 @@ Median size relative to PNG and median encode time (ms).
 
 | Setting | static size | static ms | photo size | photo ms | mixed size | mixed ms |
 |---|--:|--:|--:|--:|--:|--:|
-| PNG | 1.00 | 77 | 1.00 | 447 | 1.00 | 268 |
-| WebP lossless 0 | 1.84 | 48 | 0.93 | 76 | 0.98 | 55 |
-| WebP lossless 25 | 1.83 | 54 | 0.93 | 79 | 0.98 | 58 |
-| WebP lossless 50 | 1.77 | 50 | 0.93 | 106 | 0.96 | 83 |
-| WebP lossless 75 | 1.65 | 53 | 0.93 | 197 | 0.96 | 134 |
-| WebP lossless 100 | 1.19 | 80 | 0.91 | 499 | 0.89 | 264 |
+| PNG | 1.00 | 124 | 1.00 | 611 | 1.00 | 365 |
+| WebP lossless 0 | 1.84 | 58 | 0.93 | 99 | 0.98 | 76 |
+| WebP lossless 25 | 1.83 | 61 | 0.93 | 103 | 0.98 | 77 |
+| WebP lossless 50 | 1.77 | 70 | 0.93 | 143 | 0.96 | 110 |
+| WebP lossless 75 | 1.65 | 94 | 0.93 | 292 | 0.96 | 195 |
+| WebP lossless 100 | 1.19 | 105 | 0.91 | 587 | 0.89 | 402 |
 
 ## JPEG shadow run
 
