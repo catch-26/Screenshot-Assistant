@@ -62,7 +62,7 @@ Between 85 and 90, a difference of 2 to 3 points usually shows only when flippin
 
 **Lossy WebP** (VP8, always 4:2:0 chroma, `method 3`)
 - **q100 is not lossless:** 10 to 13 SSIMULACRA2 points below lossless; only 9 of 27 images reach 90; worst 80.6 (`home-wallpaper`). The curve flattens near 88 to 90, so no WebP quality is visually lossless on every image.
-- **Photos:** q95 to q100 keeps all 8 at 85 or more, at 0.19 to 0.28 of lossless. Below q90 quality drops faster than size.
+- **Photos:** q100 keeps all 8 at 85 or more (q95: 7 of 8), at 0.28 (q95: 0.19) of lossless. Below q90 quality drops faster than size.
 - **UI:** saves least (0.53 to 0.63 of PNG) and softens coloured text; 6 of 12 reach 90 at q100.
 - **Text over photos** (`article`, `music`) suffers most from 4:2:0: 4 to 5 points below JPEG q100.
 
