@@ -113,7 +113,7 @@ Before lossy was turned off, the decision was: `photoArea >= 0.10` gives WebP lo
 
 1. Spec (this file).
 2. Corpus: build, store, document sources.
-3. Benchmark: instrumented test, analysis script, workflow that commits results.
+3. Benchmark: instrumented test, analysis script, workflow that uploads results as an artifact.
 4. App: `AutoFormat` classifier with unit tests, Auto in start screen and editor, chip and save message show the picked format.
 5. First emulator run; set `Q`, `LOSSLESS_EFFORT` and classifier thresholds from it; rerun to confirm.
 6. Pre-release for testing on a real phone.
