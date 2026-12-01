@@ -40,7 +40,9 @@ import de.paradox.screenshotassistant.image.SaveResult
 import de.paradox.screenshotassistant.image.saveFolder
 import de.paradox.screenshotassistant.image.shareIntent
 import de.paradox.screenshotassistant.util.LOG_TAG
+import de.paradox.screenshotassistant.util.installSoftRipples
 import de.paradox.screenshotassistant.util.launchIfAvailable
+import de.paradox.screenshotassistant.util.softRipple
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -106,6 +108,8 @@ class EditorActivity : AppCompatActivity() {
     private fun initUI() {
         v = ActivityEditorBinding.inflate(layoutInflater)
         setContentView(v.root)
+        v.shareButton.softRipple(SHARE_RIPPLE)
+        installSoftRipples(v.root)
         val restoredSheet = supportFragmentManager.findFragmentById(v.bottomSheet.id) as? DrawSettingsSheet
         val drawSettingsSheet = restoredSheet ?: DrawSettingsSheet()
         drawSettingsSheet.onDone = { viewModel.editingMode.value = EditingMode.CROP }
@@ -399,5 +403,6 @@ class EditorActivity : AppCompatActivity() {
         const val FORMAT_DRAWER_DURATION = 200L
         const val CROPPER_START_SCALE = 0.95F
         const val PAINTER_START_SCALE = 1.3F
+        const val SHARE_RIPPLE = 0x40FFFFFF
     }
 }

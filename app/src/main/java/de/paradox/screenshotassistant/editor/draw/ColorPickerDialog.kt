@@ -20,6 +20,7 @@ import androidx.fragment.app.DialogFragment
 import com.google.android.material.color.MaterialColors
 import de.paradox.screenshotassistant.R
 import de.paradox.screenshotassistant.databinding.DialogColorPickerBinding
+import de.paradox.screenshotassistant.util.installSoftRipples
 import java.util.Locale
 
 class ColorPickerDialog : DialogFragment() {
@@ -66,6 +67,7 @@ class ColorPickerDialog : DialogFragment() {
 
         dialog.setCanceledOnTouchOutside(true)
         dialog.setContentView(v.root)
+        installSoftRipples(v.root)
         return dialog
     }
 
