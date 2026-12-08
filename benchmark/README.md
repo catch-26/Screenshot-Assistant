@@ -6,4 +6,4 @@ Measures PNG, WebP and JPEG with Android's own encoders on the corpus in `corpus
 - `tools/build_corpus.py`: rebuilds the corpus (cloud session with Playwright).
 - `tools/run_on_emulator.sh`, `app/src/androidTest/.../benchmark/FormatBenchmarkTest.kt`: the encode run on an emulator.
 - `tools/analyze.py`, `tools/policy.json`: quality scores, oracle, classifier report.
-- `results/api<NN>/`: committed results per Android API level, written by the `Format benchmark` workflow.
+- Results are not kept in the repository: the `Format benchmark` workflow (run by hand from the Actions tab) uploads them as the artifact `format-benchmark-results`, one folder per API level. The numbers that decisions rest on are recorded in `docs/compression-quality.md`.
