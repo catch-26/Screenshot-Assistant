@@ -115,7 +115,26 @@ Findings:
 - **Plain lossless with a real method** is the cheapest win and keeps pixels exact: 25 % smaller than today's best lossless, and half of PNG on UI.
 - **Cost of bundling:** libwebp with sharpyuv is about 0.5 MB per ABI (desktop x86_64 build: 494 KB + 23 KB); the APK is 2.2 MB today. Encode time grows 2x (sharp YUV) to 3x (lossless method 1) to 8x (near-lossless) against Android's settings; phone times are not measured yet.
 
-## 7. Rerun and update
+## 7. Size against encode time (lossless)
+
+Corpus totals for the 27 images, Android encoders on the API 36 emulator; libwebp method rows are desktop times scaled to the emulator through Android's effort 0 [estimate]. Relative to Auto with PNG for UI and WebP effort 75 for photo screens (before 2026-12-08).
+
+| Strategy | total encode time | total size | time | size |
+|---|--:|--:|--:|--:|
+| Always WebP lossless effort 0 | 3.1 s | 33.6 MiB | 0.38 | 1.154 |
+| **Auto: PNG + WebP effort 0 (chosen)** | **5.7 s** | **29.2 MiB** | **0.71** | **1.003** |
+| Auto: PNG + WebP effort 75 | 8.0 s | 29.2 MiB | 1.00 | 1.000 |
+| Auto: PNG + libwebp method 1 | 10.1 s | 25.7 MiB | 1.26 | 0.883 |
+| Always PNG | 11.9 s | 31.0 MiB | 1.49 | 1.065 |
+| Auto: libwebp method 1 everywhere | 15.8 s | 22.8 MiB | 1.97 | 0.783 |
+
+Per class, median ms per image and size against PNG (UI / photo / mixed): PNG 148 / 638 / 387 ms. WebP effort 0: 89 / 120 / 93 ms at 1.84 / 0.93 / 0.98. Effort 75: 106 / 334 / 207 ms at 1.65 / 0.93 / 0.96. Effort 100: 119 / 662 / 396 ms at 1.19 / 0.91 / 0.89. libwebp method 1: about 350 / 570 / 620 ms at 0.57 / 0.75 / 0.77.
+
+- **Knee:** Android WebP effort 0 on photo screens. Effort 25 to 75 add up to 2.8x time for 0 to 2 % smaller files; effort 100 and every bundled-libwebp method cost 2x to 5x the time.
+- **PNG for UI is the largest remaining cost** (148 ms against 89 ms for WebP effort 0), kept because WebP effort 0 makes UI files 1.84x larger.
+- Phone times are not measured; the emulator runs the same encoder code, so ratios should hold [Moderate].
+
+## 8. Rerun and update
 
 - **When:** new Android version (encoders ship with the system image), changes to the corpus, the classifier or the encoder settings. Workflow `Format benchmark`, run by hand; results come back as an artifact, nothing is committed.
 - **Regenerate plots and tables locally:** `python3 benchmark/tools/plot_quality.py <artifact>/api36`.
