@@ -17,8 +17,8 @@ enum class ImageFormat(val label: String, val fixed: Encoding?) {
     fun encodingFor(image: Bitmap): Encoding = fixed ?: AutoFormat.choose(image)
 }
 
-// How a file is actually written, always lossless or at maximum quality. Manual WEBP was the deprecated WEBP at 100,
-// which Android writes as lossless at effort 75.
+// How a file is actually written, always lossless or at maximum quality. WebP lossless runs at effort 0, the fastest:
+// same size as effort 75 on photo screens at about half the encode time (docs/compression-quality.md).
 enum class Encoding(
     val label: String,
     private val compressFormat: Bitmap.CompressFormat,
@@ -28,7 +28,7 @@ enum class Encoding(
 ) {
     JPEG("JPG", Bitmap.CompressFormat.JPEG, 100, "jpg", "image/jpeg"),
     PNG("PNG", Bitmap.CompressFormat.PNG, 100, "png", "image/png"),
-    WEBP_LOSSLESS("WEBP", Bitmap.CompressFormat.WEBP_LOSSLESS, 75, "webp", "image/webp");
+    WEBP_LOSSLESS("WEBP", Bitmap.CompressFormat.WEBP_LOSSLESS, 0, "webp", "image/webp");
 
     fun encode(image: Bitmap, stream: OutputStream): Boolean = image.compress(compressFormat, quality, stream)
 

@@ -8,7 +8,8 @@ Numbers: API 36 emulator, 27 images (12 UI, 8 photo, 7 mixed), 1080x2400 and sim
 
 | Date | Decision | Why |
 |---|---|---|
-| 2026-12 | **Auto is lossless only:** PNG or WebP lossless (effort 75). | No Android lossy setting is visually lossless on every image (section 4). |
+| 2026-12 | **WebP lossless at effort 0** for Auto and manual WEBP. **No bundled libwebp.** | Speed and battery first: effort 0 encodes in about half the time of effort 75 at the same size on photo screens; every bundled-libwebp setting that saves bytes is 2x to 3x slower (section 6). |
+| 2026-12 | **Auto is lossless only:** PNG or WebP lossless (effort 75, later 0). | No Android lossy setting is visually lossless on every image (section 4). |
 | 2026-12 | **Auto never picks JPEG.** | JPEG has no lossless mode in `Bitmap.compress`; JPG stays a manual choice. |
 | 2026-12 | **No quality setting for users.** A later lossy mode is one on/off choice whose settings come from this benchmark. | Users cannot judge quality numbers; the benchmark can. |
 | 2026-12 | Save message and chip show the format only (`WEBP`, not `WEBP lossless`). | Shorter toast; Auto never writes lossy. |
@@ -58,6 +59,9 @@ Between 85 and 90, a difference of 2 to 3 points usually shows only when flippin
 **Lossless**
 - **PNG wins on UI, WebP lossless on photos, by little.** WebP lossless is 1.65x PNG on UI (Android runs it at `method 0`), 5 to 8 % smaller than PNG on photo and mixed screens.
 - **Lossless Auto saves about 6 % against always-PNG** on the corpus (UI 0 %, photo 8 %, mixed 5 %).
+- **Encode time (Android, emulator, medians):** PNG UI 148 ms, photo 638 ms, mixed 387 ms. WebP lossless effort 0: 89, 120, 93 ms; effort 75: 106, 334, 207 ms. PNG is the slowest encoder on every class.
+- **Effort 0 vs 75:** same size on photo and mixed screens (0.93 to 0.98 of PNG), 1.84 vs 1.65 of PNG on UI (where Auto writes PNG anyway). Over the corpus, Auto at effort 0 takes 29 % less total encode time than at effort 75 for 0.3 % more bytes; the `WEBP_AREA` fit is unchanged (0.36 to 0.41).
+- **Always WebP effort 0** would be the fastest (about 4x faster than always-PNG in total) but UI files 1.84x PNG; not adopted, Auto keeps PNG for UI.
 - **WebP lossless effort 100** would raise that to about 11 % (UI 6 %, photo 10 %, mixed 13 %) at roughly 2x encode time (median 190 ms, worst 1.3 s on the emulator against 0.4 s at effort 75). Not adopted yet.
 
 **Lossy WebP** (VP8, always 4:2:0 chroma, `method 3`)
@@ -111,7 +115,26 @@ Findings:
 - **Plain lossless with a real method** is the cheapest win and keeps pixels exact: 25 % smaller than today's best lossless, and half of PNG on UI.
 - **Cost of bundling:** libwebp with sharpyuv is about 0.5 MB per ABI (desktop x86_64 build: 494 KB + 23 KB); the APK is 2.2 MB today. Encode time grows 2x (sharp YUV) to 3x (lossless method 1) to 8x (near-lossless) against Android's settings; phone times are not measured yet.
 
-## 7. Rerun and update
+## 7. Size against encode time (lossless)
+
+Corpus totals for the 27 images, Android encoders on the API 36 emulator; libwebp method rows are desktop times scaled to the emulator through Android's effort 0 [estimate]. Relative to Auto with PNG for UI and WebP effort 75 for photo screens (before 2026-12-08).
+
+| Strategy | total encode time | total size | time | size |
+|---|--:|--:|--:|--:|
+| Always WebP lossless effort 0 | 3.1 s | 33.6 MiB | 0.38 | 1.154 |
+| **Auto: PNG + WebP effort 0 (chosen)** | **5.7 s** | **29.2 MiB** | **0.71** | **1.003** |
+| Auto: PNG + WebP effort 75 | 8.0 s | 29.2 MiB | 1.00 | 1.000 |
+| Auto: PNG + libwebp method 1 | 10.1 s | 25.7 MiB | 1.26 | 0.883 |
+| Always PNG | 11.9 s | 31.0 MiB | 1.49 | 1.065 |
+| Auto: libwebp method 1 everywhere | 15.8 s | 22.8 MiB | 1.97 | 0.783 |
+
+Per class, median ms per image and size against PNG (UI / photo / mixed): PNG 148 / 638 / 387 ms. WebP effort 0: 89 / 120 / 93 ms at 1.84 / 0.93 / 0.98. Effort 75: 106 / 334 / 207 ms at 1.65 / 0.93 / 0.96. Effort 100: 119 / 662 / 396 ms at 1.19 / 0.91 / 0.89. libwebp method 1: about 350 / 570 / 620 ms at 0.57 / 0.75 / 0.77.
+
+- **Knee:** Android WebP effort 0 on photo screens. Effort 25 to 75 add up to 2.8x time for 0 to 2 % smaller files; effort 100 and every bundled-libwebp method cost 2x to 5x the time.
+- **PNG for UI is the largest remaining cost** (148 ms against 89 ms for WebP effort 0), kept because WebP effort 0 makes UI files 1.84x larger.
+- Phone times are not measured; the emulator runs the same encoder code, so ratios should hold [Moderate].
+
+## 8. Rerun and update
 
 - **When:** new Android version (encoders ship with the system image), changes to the corpus, the classifier or the encoder settings. Workflow `Format benchmark`, run by hand; results come back as an artifact, nothing is committed.
 - **Regenerate plots and tables locally:** `python3 benchmark/tools/plot_quality.py <artifact>/api36`.

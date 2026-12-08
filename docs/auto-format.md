@@ -70,7 +70,7 @@ Code: `app/src/main/java/.../image/AutoFormat.kt`, pure Kotlin over rows of ARGB
 - `photoArea`: the image is split into tiles of `TILE` x `TILE` pixels. A tile is photo-like if less than `TILE_FLAT_MAX` of its sampled neighbour pairs are equal and its sampled pixels use at least `TILE_COLORS_MIN` distinct colours. `photoArea` is the share of photo-like tiles.
 - `colors`: distinct colours among the sampled pixels, counted up to a cap.
 
-**Decision:** `photoArea >= WEBP_AREA` (0.38) gives WebP lossless at effort 75, anything else gives PNG. With lossy off, the oracle is the lossless pair of section 3, step 1. On the API 36 run, WebP lossless beats PNG by more than the 10 % margin only on photo-heavy screens (`photoArea` 0.41 and up, plus `article` at 0.20); photo viewers with black bars and all UI screenshots stay smaller as PNG. Any `WEBP_AREA` from 0.36 to 0.41 gives the same result: 22 of 27 agree with the oracle, and four of the five differences are screens where WebP lossless is 2 to 8 % smaller than PNG, inside the margin.
+**Decision:** `photoArea >= WEBP_AREA` (0.38) gives WebP lossless at effort 0, anything else gives PNG. With lossy off, the oracle is the lossless pair of section 3, step 1. On the API 36 run, WebP lossless beats PNG by more than the 10 % margin only on photo-heavy screens (`photoArea` 0.41 and up, plus `article` at 0.20); photo viewers with black bars and all UI screenshots stay smaller as PNG. Any `WEBP_AREA` from 0.36 to 0.41 gives the same result: 22 of 27 agree with the oracle, and four of the five differences are screens where WebP lossless is 2 to 8 % smaller than PNG, inside the margin.
 
 Before lossy was turned off, the decision was: `photoArea >= 0.10` gives WebP lossy at quality 90, later 95; `photoArea <= 0.05` gives PNG; anything in between WebP lossless.
 
@@ -85,7 +85,7 @@ Before lossy was turned off, the decision was: `photoArea >= 0.10` gives WebP lo
 - **Start screen:** the format buttons become Auto, JPG, PNG, WEBP. Auto is the default when no format was chosen before; a stored choice is kept.
 - **Editor:** with Auto, the format chip shows `AUTO · PNG`, `AUTO · WEBP` and so on for the current image. The drawer lists Auto first. Picking a fixed format in the drawer applies to this screenshot only, as today.
 - **Save message:** names the written format only, for example `Saved as WEBP to Pictures/Screenshots`, with no "lossless" or "lossy" suffix.
-- **Manual WEBP** keeps writing lossless WebP exactly as before (now spelled `WEBP_LOSSLESS, 75`, which produces identical files).
+- **Manual WEBP** writes lossless WebP at effort 0, like Auto. Until 2026-12 it was the deprecated `WEBP, 100`, which equals `WEBP_LOSSLESS, 75`.
 
 ## 7. Benchmark pipeline (what runs where)
 
