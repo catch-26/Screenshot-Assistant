@@ -8,7 +8,8 @@ Numbers: API 36 emulator, 27 images (12 UI, 8 photo, 7 mixed), 1080x2400 and sim
 
 | Date | Decision | Why |
 |---|---|---|
-| 2026-12 | **Auto is lossless only:** PNG or WebP lossless (effort 75). | No Android lossy setting is visually lossless on every image (section 4). |
+| 2026-12 | **WebP lossless at effort 0** for Auto and manual WEBP. **No bundled libwebp.** | Speed and battery first: effort 0 encodes in about half the time of effort 75 at the same size on photo screens; every bundled-libwebp setting that saves bytes is 2x to 3x slower (section 6). |
+| 2026-12 | **Auto is lossless only:** PNG or WebP lossless (effort 75, later 0). | No Android lossy setting is visually lossless on every image (section 4). |
 | 2026-12 | **Auto never picks JPEG.** | JPEG has no lossless mode in `Bitmap.compress`; JPG stays a manual choice. |
 | 2026-12 | **No quality setting for users.** A later lossy mode is one on/off choice whose settings come from this benchmark. | Users cannot judge quality numbers; the benchmark can. |
 | 2026-12 | Save message and chip show the format only (`WEBP`, not `WEBP lossless`). | Shorter toast; Auto never writes lossy. |
@@ -58,6 +59,9 @@ Between 85 and 90, a difference of 2 to 3 points usually shows only when flippin
 **Lossless**
 - **PNG wins on UI, WebP lossless on photos, by little.** WebP lossless is 1.65x PNG on UI (Android runs it at `method 0`), 5 to 8 % smaller than PNG on photo and mixed screens.
 - **Lossless Auto saves about 6 % against always-PNG** on the corpus (UI 0 %, photo 8 %, mixed 5 %).
+- **Encode time (Android, emulator, medians):** PNG UI 148 ms, photo 638 ms, mixed 387 ms. WebP lossless effort 0: 89, 120, 93 ms; effort 75: 106, 334, 207 ms. PNG is the slowest encoder on every class.
+- **Effort 0 vs 75:** same size on photo and mixed screens (0.93 to 0.98 of PNG), 1.84 vs 1.65 of PNG on UI (where Auto writes PNG anyway). Over the corpus, Auto at effort 0 takes 29 % less total encode time than at effort 75 for 0.3 % more bytes; the `WEBP_AREA` fit is unchanged (0.36 to 0.41).
+- **Always WebP effort 0** would be the fastest (about 4x faster than always-PNG in total) but UI files 1.84x PNG; not adopted, Auto keeps PNG for UI.
 - **WebP lossless effort 100** would raise that to about 11 % (UI 6 %, photo 10 %, mixed 13 %) at roughly 2x encode time (median 190 ms, worst 1.3 s on the emulator against 0.4 s at effort 75). Not adopted yet.
 
 **Lossy WebP** (VP8, always 4:2:0 chroma, `method 3`)
