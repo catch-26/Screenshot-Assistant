@@ -1,3 +1,11 @@
+# v26.12.6 (2026-12-12)
+
+- Image format: new default Auto saves app screens as PNG and photo screens as lossless WebP, checked on the final crop.
+- WEBP: lossless WebP now uses the fastest encoder setting, so photo screens save in about half the time.
+- Assistant: if Android does not restart it after an app update, the app shows it as inactive and posts the reminder.
+- Bump Android Gradle Plugin from 9.5.1 to 9.5.3.
+- Bump Gradle wrapper from 9.9.1 to 9.9.2.
+
 # v26.11.9 (2026-11-27)
 
 - Bump Android Gradle Plugin from 9.5.0 to 9.5.1.
