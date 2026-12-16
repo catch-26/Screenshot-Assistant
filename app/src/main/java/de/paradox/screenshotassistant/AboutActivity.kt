@@ -8,6 +8,7 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import de.paradox.screenshotassistant.databinding.ActivityAboutBinding
 import de.paradox.screenshotassistant.databinding.ItemLinkBinding
+import de.paradox.screenshotassistant.util.installSoftRipples
 
 class AboutActivity : AppCompatActivity() {
     private lateinit var v: ActivityAboutBinding
@@ -16,6 +17,7 @@ class AboutActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         v = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(v.root)
+        installSoftRipples(v.root)
 
         v.header.showAppVersion()
 

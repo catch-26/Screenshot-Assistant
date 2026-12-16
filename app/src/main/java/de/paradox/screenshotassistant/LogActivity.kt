@@ -7,6 +7,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnNextLayout
 import de.paradox.screenshotassistant.databinding.ActivityLogsBinding
+import de.paradox.screenshotassistant.util.installSoftRipples
 import de.paradox.screenshotassistant.util.readEvents
 import java.io.IOException
 import kotlin.concurrent.thread
@@ -18,6 +19,7 @@ class LogActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         v = ActivityLogsBinding.inflate(layoutInflater)
         setContentView(v.root)
+        installSoftRipples(v.root)
 
         v.refreshButton.setOnClickListener { loadLog() }
         v.shareLogButton.setOnClickListener { shareLog() }
