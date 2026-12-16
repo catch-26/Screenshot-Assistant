@@ -3,7 +3,6 @@ package de.paradox.screenshotassistant.voice
 import android.service.voice.VoiceInteractionService
 import de.paradox.screenshotassistant.setup.cancelAssistantNotification
 import de.paradox.screenshotassistant.setup.isDefaultAssistant
-import de.paradox.screenshotassistant.setup.markAssistantReady
 import de.paradox.screenshotassistant.setup.wasAssistant
 import de.paradox.screenshotassistant.util.logEvent
 
@@ -17,13 +16,14 @@ class InteractionService : VoiceInteractionService() {
     override fun onReady() {
         super.onReady()
         logEvent("InteractionService ready")
-        markAssistantReady()
+        isRunning = true
         wasAssistant = true
         cancelAssistantNotification()
     }
 
     override fun onShutdown() {
         logEvent("InteractionService shut down")
+        isRunning = false
         // Android shuts the service down when the user picks another assistant.
         wasAssistant = isDefaultAssistant
         super.onShutdown()
@@ -31,6 +31,13 @@ class InteractionService : VoiceInteractionService() {
 
     override fun onDestroy() {
         logEvent("InteractionService destroyed")
+        isRunning = false
         super.onDestroy()
+    }
+
+    companion object {
+        @Volatile
+        var isRunning = false
+            private set
     }
 }

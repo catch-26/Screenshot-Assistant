@@ -21,7 +21,6 @@ private const val CHANNEL_ID = "assistant_check"
 private const val NOTIFICATION_ID = 1
 private const val PREF_KEY = "check_assistant_on_boot"
 private const val STATE_PREFS = "assistant_state"
-private const val READY_BOOT_KEY = "ready_boot_count"
 private const val WAS_ASSISTANT_KEY = "was_assistant"
 
 // Device protected, so the boot check can read it before the first unlock. Earlier versions kept it in the normal
@@ -49,10 +48,6 @@ private val Context.statePrefs: SharedPreferences
 private val Context.bootCount: Int
     get() = Settings.Global.getInt(contentResolver, Settings.Global.BOOT_COUNT, -1)
 
-fun Context.markAssistantReady() {
-    statePrefs.edit().putInt(READY_BOOT_KEY, bootCount).apply()
-}
-
 // Whether the app was the selected assistant the last time it looked. A user who picked another assistant gets no reminder.
 var Context.wasAssistant: Boolean
     get() = statePrefs.getBoolean(WAS_ASSISTANT_KEY, false)
@@ -66,18 +61,21 @@ var Context.wasAssistant: Boolean
 private val Context.isActiveInteractor: Boolean
     get() = VoiceInteractionService.isActiveService(this, ComponentName(this, InteractionService::class.java))
 
-private val Context.readySinceBoot: Boolean
-    get() = bootCount == -1 || statePrefs.getInt(READY_BOOT_KEY, -2) == bootCount
+// The service runs in the app's process, so this is true only while Android has it bound right now. A marker saved once
+// per boot missed an app update after which Android did not bind the service again.
+private val running: Boolean
+    get() = InteractionService.isRunning
 
-// After a restart Android can keep the app as the assistant but never start its service; the gesture then does nothing.
+// After a restart or an app update Android can keep the app as the assistant but not start its service; the gesture then
+// does nothing.
 fun Context.assistantState(): AssistantState = when {
     !isDefaultAssistant -> AssistantState.NOT_SELECTED
-    !isActiveInteractor || !readySinceBoot -> AssistantState.NOT_STARTED
+    !isActiveInteractor || !running -> AssistantState.NOT_STARTED
     else -> AssistantState.OK
 }
 
 fun Context.assistantDiagnosis(): String =
-    "role=$isDefaultAssistant wasAssistant=$wasAssistant active=$isActiveInteractor readySinceBoot=$readySinceBoot boot=$bootCount"
+    "role=$isDefaultAssistant wasAssistant=$wasAssistant active=$isActiveInteractor running=$running boot=$bootCount"
 
 fun Context.checkAssistantAndNotify(state: AssistantState = assistantState()) {
     val manager = getSystemService(NotificationManager::class.java)

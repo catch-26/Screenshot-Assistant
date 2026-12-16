@@ -46,8 +46,8 @@
     <string name="assistant_check_text_not_started">Tap to re-select it in the digital assistant settings.</string>
     <string name="launcher_status_not_started">Screenshot Assistant is inactive. Re-select it in the digital assistant settings.</string>
     <string name="save">Save</string>
-    <string name="saved_to">Saved to %1$s</string>
-    <string name="already_saved">Already saved to %1$s</string>
+    <string name="saved_to">Saved as %1$s to %2$s</string>
+    <string name="already_saved">Already saved as %1$s to %2$s</string>
     <string name="still_saving">Still saving</string>
     <string name="not_saved_no_image">Not saved: no image to save</string>
     <string name="not_saved">Not saved: %1$s</string>
@@ -57,4 +57,5 @@
     <string name="save_folder_change">Change</string>
     <string name="save_folder_default">Use default</string>
     <string name="image_format_current">Image format: %1$s</string>
+    <string name="image_format_auto">AUTO · %1$s</string>
 </resources>
