@@ -1,0 +1,1 @@
+- Buttons: touch feedback is a quick, soft circle instead of the slow, grainy ripple, also on Material toggle buttons.
