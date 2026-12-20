@@ -1,3 +1,7 @@
+# v26.12.7 (2026-12-20)
+
+- Buttons: touch feedback is a quick, soft circle instead of the slow, grainy ripple, also on Material toggle buttons.
+
 # v26.12.6 (2026-12-12)
 
 - Image format: new default Auto saves app screens as PNG and photo screens as lossless WebP, checked on the final crop.
