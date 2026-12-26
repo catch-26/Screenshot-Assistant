@@ -1,0 +1,1 @@
+- Bump Gradle wrapper from 9.9.2 to 9.9.4.

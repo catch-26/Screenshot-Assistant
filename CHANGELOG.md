@@ -1,3 +1,7 @@
+# v26.12.8 (2026-12-26)
+
+- Bump Gradle wrapper from 9.9.2 to 9.9.4.
+
 # v26.12.7 (2026-12-20)
 
 - Buttons: touch feedback is a quick, soft circle instead of the slow, grainy ripple, also on Material toggle buttons.
