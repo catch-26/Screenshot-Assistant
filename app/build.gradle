@@ -10,8 +10,8 @@ android {
         applicationId "de.paradox.screenshotassistant"
         minSdk 34
         targetSdk 37
-        versionCode 261207
-        versionName "v26.12.7"
+        versionCode 261208
+        versionName "v26.12.8"
         if (project.hasProperty('versionNameOverride')) {
             versionName project.property('versionNameOverride')
             versionCode project.property('versionCodeOverride').toInteger()
