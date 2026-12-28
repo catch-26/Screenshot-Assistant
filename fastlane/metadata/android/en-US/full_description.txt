@@ -1,4 +1,4 @@
-Screenshot Assistant replaces the digital assistant app with one job: take a screenshot when you use the assist gesture, then let you crop, draw on and share it.
+Screenshot Assistant replaces the digital assistant app with one job: take a screenshot when you use the assist gesture, then let you crop, draw on, save and share it.
 
 Setup:
 
@@ -10,8 +10,9 @@ Features:
 
 - Screenshot through the Android Assist API, no screen recording permission
 - Crop, draw with a pen or highlighter, undo and redo
-- Share straight to any app, with a choice of PNG, JPG or WEBP
-- Nothing is saved to storage, so old screenshots don't pile up
+- Share straight to any app, or save to Pictures/Screenshots or a folder you choose
+- Image format: PNG, JPG, WEBP, or Auto, which picks PNG or WEBP to suit the image
+- Screenshots are only kept when you tap Save, so old ones don't pile up
 - Optional reminder after a restart or app update if Android reset the digital assistant app (needs the notification permission)
 - No internet access, no ads, no tracking
 
